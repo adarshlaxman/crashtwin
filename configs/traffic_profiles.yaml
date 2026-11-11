@@ -1,0 +1,12 @@
+# Traffic Manager profiles (experiment E7, added 2026-11-11).
+# default    = CARLA Traffic Manager defaults: every clip generated before 2026-11-11.
+# calibrated = global speed difference (% BELOW each road's speed limit; negative = faster) and global
+#              following distance (m) chosen by src/eval/traffic_calibration.py to minimise the summed,
+#              IQR-scaled Wasserstein-1 distance to real highway car-following (Accid3nD).
+default: {}
+# rerun      = TM defaults again, under its own folder prefix (rerun_*): the re-simulation control of E7
+#              (same slots regenerated without any change, to measure re-simulation noise)
+rerun: {}
+calibrated:
+  global_speed_difference_pct: 0    # set from outputs/results_final/calibration/CHOSEN.json
+  global_distance_m: 1

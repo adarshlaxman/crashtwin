@@ -1,0 +1,51 @@
+\documentclass[conference]{IEEEtran}
+% MetriCrash paper (code folder: crashtwin/). Numbers come from outputs/results_final via ../build_paper.py (numbers.tex, tables/*.tex).
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifXeTeX                          % local build (Tectonic/XeTeX): Times-style fonts; pdfLaTeX/Overleaf keeps IEEEtran's Times
+  \usepackage{unicode-math}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+                              ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+  \setmathfont{texgyretermes-math.otf}
+\fi
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{xcolor}
+\graphicspath{{figures/}}
+\input{numbers.tex}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ind}{\mathbb{1}}
+\newcommand{\TTC}{\mathrm{TTC}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
+
+\title{MetriCrash: Measured-Outcome CARLA Crash\\Synthesis and Matched-Fraction Sim-to-Real\\Transfer for Dashcam Accident Anticipation}
+
+\author{\IEEEauthorblockN{Adarsh L}
+\IEEEauthorblockA{CAVE Labs, PES University, Bengaluru, India}}
+
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract.tex}
+\end{abstract}
+
+\begin{IEEEkeywords}
+accident anticipation, synthetic data, CARLA, sim-to-real transfer, dashcam video, traffic simulation calibration
+\end{IEEEkeywords}
+
+\input{sections/introduction.tex}
+\input{sections/related.tex}
+\input{sections/method.tex}
+\input{sections/setup.tex}
+\input{sections/results.tex}
+\input{sections/discussion.tex}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

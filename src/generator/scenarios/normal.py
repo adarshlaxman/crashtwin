@@ -11,7 +11,11 @@ class _Normal(Scenario):
     def ego_normal(self, follow=True):
         self.ego.set_autopilot(True, self.sw.tm_port)
         self.tm.auto_lane_change(self.ego, False)
-        gap = round(self.rng.uniform(3.0, 6.0), 2)
+        gap = round(self.rng.uniform(3.0, 6.0), 2)     # always drawn, so the RNG stream matches across profiles
+        t = getattr(self.sw, "traffic", None) or {}
+        if t.get("global_distance_m") is not None:     # calibrated profile: the ego follows like the traffic
+            gap = float(t["global_distance_m"])
+            self.params["traffic_profile"] = dict(t)
         self.tm.distance_to_leading_vehicle(self.ego, gap)
         self.params["ego_following_gap_m"] = gap
         if follow:

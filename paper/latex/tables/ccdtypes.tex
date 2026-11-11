@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{CCD grouped test by crash type: AUROC of crashes of the dashcam car (ego) and crashes between other vehicles against the same normal clips (mean $\pm$ s.d.; $\Delta$ with 95\,\% bootstrap CI).}
+\label{tab:ccdtypes}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Training & Ego crashes & Other-vehicle & $\Delta$ [95\,\% CI] \\
+\midrule
+CARLA only & 0.403\,$\pm$\,0.033 & 0.289\,$\pm$\,0.017 & \ensuremath{+0.114} [\ensuremath{+0.01}, \ensuremath{+0.20}] \\
+Real 10\,\% & 0.861\,$\pm$\,0.020 & 0.753\,$\pm$\,0.037 & \ensuremath{+0.108} [\ensuremath{+0.01}, \ensuremath{+0.19}] \\
+CARLA + real 10\,\% & 0.813\,$\pm$\,0.007 & 0.653\,$\pm$\,0.057 & \ensuremath{+0.159} [\ensuremath{+0.06}, \ensuremath{+0.28}] \\
+Real 100\,\% & 0.963\,$\pm$\,0.005 & 0.901\,$\pm$\,0.006 & \ensuremath{+0.062} [\ensuremath{+0.02}, \ensuremath{+0.11}] \\
+CARLA + real 100\,\% & 0.949\,$\pm$\,0.015 & 0.883\,$\pm$\,0.010 & \ensuremath{+0.065} [\ensuremath{+0.02}, \ensuremath{+0.12}] \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\columnwidth}{\scriptsize Paired effect of adding CARLA (E3 $-$ E2; seed-averaged AUROC on the same bootstrap resamples; Holm-adjusted): 10\,\% real: other-vehicle \ensuremath{-0.100} ($p<0.001$), ego \ensuremath{-0.048} ($p<0.001$), gap \ensuremath{+0.052} ($p=0.175$); 100\,\% real: other-vehicle \ensuremath{-0.017} ($p=0.228$), ego \ensuremath{-0.014} ($p<0.001$), gap \ensuremath{+0.003} ($p=0.769$).}
+\end{table}

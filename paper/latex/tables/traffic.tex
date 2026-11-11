@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Car-following in real highway traffic and in CARLA with the Traffic Manager's default and calibrated ($\theta^\ast$) settings: the highway probe runs of the calibration and the matched normal clips of E7 (all towns, so their $J$ shows the change, not realism). Medians; $J$ as in Eq.~(\ref{eq:calib}), lower is closer to the real traffic.}
+\label{tab:traffic}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Traffic & Speed (m/s) & Gap (m) & Headway (s) & $J$ \\
+\midrule
+Accid3nD (real highway) & 18.85 & 27.91 & 1.58 & -- \\
+\midrule
+Town04 probe, TM default & 15.91 & 34.32 & 2.16 & 1.03 \\
+Town04 probe, $\theta^\ast$ & 15.29 & 31.06 & 2.07 & 0.97 \\
+\midrule
+E7 normal clips, TM default & 7.74 & 15.75 & 2.13 & 1.75 \\
+E7 normal clips, $\theta^\ast$ & 7.83 & 15.63 & 2.06 & 1.74 \\
+\bottomrule
+\end{tabular}}
+\end{table}

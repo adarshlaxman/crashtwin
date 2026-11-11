@@ -1,0 +1,59 @@
+\section{Introduction}
+Accident anticipation, warning \emph{before} impact, is the safety-relevant form of accident detection.
+Its public benchmarks are small and camera-only: DAD~\cite{chan2016dsa}, CCD~\cite{bao2020ustring} and
+Nexar~\cite{moura2025nexar} each hold a few thousand human-labelled dashcam clips from the internet or a
+fleet. Multi-sensor driving datasets contain almost no crashes, and the few 3D-labelled crash recordings
+include some from roadside infrastructure~\cite{zimmer2025accid3nd}. Driving simulators can stage any
+number of crashes and record every sensor with the full ground-truth
+state~\cite{dosovitskiy2017carla,wang2024deepaccident}, making them an obvious source of training data.
+
+Evidence on whether simulated crashes help on real video is mixed. Models trained on game or simulator
+footage have been tested on real dashcam video~\cite{kim2019crash,kim2021games,schoonbeek2022risk,
+malawade2021sg2vec,koran2026collide,zhao2026nsfhrpt} and adapted with a few per cent of real
+labels~\cite{liang2026curve}, and generated videos have augmented real training
+sets~\cite{guan2025world,guan2026unseen}. The Nexar developers, however, argue that collision prediction
+needs genuine rather than synthetic traffic situations~\cite{goldshmidt2025badas}. These studies change
+the model, inputs, labels and benchmark together, obscuring how much real data a simulator can replace
+and why transfer fails when it does.
+
+This paper isolates the training data: the model, inputs and evaluation are fixed. We build a CARLA crash
+generator, \emph{MetriCrash}, whose labels are measured, not scripted. CARLA-only training matches or
+exceeds the Nexar mAP of real-only training on 10\,\% real data (\EoneNexPub{} and \EoneNexPriv{} on the
+public and private test sets, against \EtwoTenNexPub{} and \EtwoTenNexPriv{}), but its CCD AP of
+\EoneCCD{} is below the chance level of \CCDChance{}. Adding CARLA data improves Nexar significantly only
+on the private test set at 10\,\% real data, and lowers CCD AP significantly at every real-data fraction.
+The evidence points to a proximity cue that the two benchmarks use in opposite ways: the prior CARLA
+teaches matches Nexar and is reversed on CCD.
+
+Our contributions are:
+\begin{enumerate}
+\item \textbf{A measured-outcome crash generator.} MetriCrash extends CARLA crash
+generation~\cite{wang2024deepaccident,picek2026accident,chen2026physics} with thirteen seeded scenario
+families (five crash types, four near-miss counterparts and four normal-driving types), a held-out town,
+and a three-way outcome label (crash, near-miss, normal) measured from the collision sensor and a
+constant-velocity time to collision, excluding borderline runs. Runs that miss the intended outcome keep
+their measured label, and all \nSimUsable{} usable clips pass every FAIL-level check of a 23-check
+automatic validator.
+\item \textbf{A controlled three-arm sim-to-real study} on Nexar and CCD: CARLA-only, real-only and
+CARLA+real training at nested, matched real-data fractions (10--100\,\%), one fixed model on identical
+frozen-detector features, five seeds and Holm-corrected paired bootstrap tests. The benefit of CARLA data
+depends on the benchmark.
+\item \textbf{A diagnosis of the CCD failure.} Simple proximity cues (number of tracked objects, nearest
+object's size and image position) score crashes above normal clips in CARLA and on Nexar, but below them
+on CCD (AUROC \CueMinCCD--\CueMaxCCD); the CARLA-only model's scores on CCD's normal clips rise with these
+cues, while real-trained models learn the reversal. Removing these input features lifts CARLA-only
+training on CCD from below chance to slightly above, at a cost on Nexar. A crash-type analysis with CCD's
+ego-involvement annotation~\cite{bao2020ustring,yao2020dota,goldshmidt2025badas} shows the loss affects
+ego-involved and non-ego crashes alike, so it is not explained by the crash type the generator lacks.
+\item \textbf{Traffic Manager calibration with a matched-pair test.} We fit two global Traffic Manager
+parameters to real highway car-following with a Wasserstein-1 grid search and regenerate the same
+scenario slots (same seeds, towns, weather, light and density) with the calibrated setting, so default
+and calibrated training sets differ only in this setting, to measure calibration's effect on sim-to-real
+transfer.
+\item \textbf{A sensor upper bound and a split audit.} In simulation, radar, LiDAR and depth range
+features raise held-out-town AP from \EoneSimTfive{} to \EfourAllSimTfive{}, a bound with ideal sensors.
+CCD's official split shares \nCCDCrashSourcesShared{} of its \nCCDCrashSources{} crash source videos and,
+because its normal clips come in triples from one video, \nCCDNormalSourcesShared{} of its
+\nCCDNormalSources{} normal source videos between training and test; we use a split grouped by source
+video, as done for DoTA and DADA-2000~\cite{vipulananthan2025stagnet,vipulananthan2026vagnet}.
+\end{enumerate}

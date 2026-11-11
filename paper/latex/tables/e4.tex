@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Sensor fusion inside the simulator (E4): CARLA test AP (CCD protocol, mean $\pm$ s.d.) and the held-out-town gain over camera only (video-level AP, Holm-adjusted $p$).}
+\label{tab:e4}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Inputs & Familiar towns & Town05 (held out) & $\Delta$ Town05 ($p$) \\
+\midrule
+camera & 0.888\,$\pm$\,0.013 & 0.811\,$\pm$\,0.009 & -- \\
++ radar & 0.954\,$\pm$\,0.003 & 0.944\,$\pm$\,0.011 & \ensuremath{+0.132} ($<$0.001) \\
++ LiDAR & 0.944\,$\pm$\,0.008 & 0.928\,$\pm$\,0.011 & \ensuremath{+0.117} ($<$0.001) \\
++ depth & 0.949\,$\pm$\,0.008 & 0.939\,$\pm$\,0.010 & \ensuremath{+0.128} ($<$0.001) \\
++ all & 0.963\,$\pm$\,0.006 & 0.972\,$\pm$\,0.004 & \ensuremath{+0.161} ($<$0.001) \\
+\bottomrule
+\end{tabular}}
+\end{table}

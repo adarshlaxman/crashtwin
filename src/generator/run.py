@@ -56,6 +56,14 @@ def load_cfg():
     return y("scenario_matrix.yaml"), y("sensors.yaml"), y("weather.yaml"), y("storage.yaml")
 
 
+def traffic_profile(name):
+    """Named Traffic Manager profile from configs/traffic_profiles.yaml ({} = TM defaults)."""
+    prof = yaml.safe_load((CFG / "traffic_profiles.yaml").read_text())[name] or {}
+    if name != "default" and any(v is None for v in prof.values()):
+        sys.exit(f"traffic profile {name!r} has unset values: run traffic_calibration.py first")
+    return prof
+
+
 def sim_root(storage_cfg):
     """storage.yaml's sim_root, relative to the project folder unless absolute."""
     root = Path(storage_cfg["sim_root"])
@@ -87,6 +95,22 @@ def expand_slots(matrix, mode, families, slots_per_family, smoke_town=None):
     return sorted(slots, key=lambda s: (s["town"], s["slot_id"]))
 
 
+def matched_slots(ref_dir, slots, outcome=None):
+    """E7: copy every slot's town, weather and density from a reference run, so that a regenerated slot
+    differs from its reference clip only in the traffic profile. expand_slots offsets weather and density by
+    the family's position in the run's own family list, so a run with fewer families shifts them (bug
+    2026-11-11: every slot of calibrated_20261111_154822 had another weather and density than in the full
+    run). outcome: keep only slots whose reference clip has this measured outcome (e.g. normal)."""
+    ref_dir = Path(ref_dir)
+    ref = {s["slot_id"]: s for s in json.loads((ref_dir / "run_config.json").read_text())["slots"]}
+    keep = None
+    if outcome:
+        with open(ref_dir / "index.csv", newline="") as f:
+            keep = {r["slot_id"] for r in csv.DictReader(f) if r["outcome"] == outcome}
+    out = [dict(ref[s["slot_id"]]) for s in slots if s["slot_id"] in ref and (keep is None or s["slot_id"] in keep)]
+    return sorted(out, key=lambda s: (s["town"], s["slot_id"]))
+
+
 def other_type_of(sw, other_id, blueprint):
     if other_id in sw.registry:
         return sw.registry[other_id]["type"]
@@ -107,9 +131,12 @@ class Runner:
             self.run_tag = self.run_dir.name
             self.run_cfg = json.loads((self.run_dir / "run_config.json").read_text())
             self.mode = self.run_cfg["mode"]
+            self.traffic = self.run_cfg.get("traffic_profile", {}).get("params", {})
         else:
             self.mode = args.mode
-            self.run_tag = args.run_tag or f"{self.mode}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+            self.traffic = traffic_profile(args.traffic_profile)
+            prefix = self.mode if args.traffic_profile == "default" else args.traffic_profile
+            self.run_tag = args.run_tag or f"{prefix}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
             self.run_dir = make_new_dir(root / self.run_tag)
             make_new_dir(self.run_dir / "clips")
         cap = self.storage_cfg["full_run_cap_gb"] if self.mode == "full" else self.storage_cfg["pilot_run_cap_gb"]
@@ -152,18 +179,21 @@ class Runner:
                 per = {k: int(v) for k, v in (x.split("=") for x in a.family_slots.split(","))}
                 fams = list(per)
             slots = expand_slots(self.matrix, self.mode, fams, per, a.smoke_town)
+            if a.match_run:
+                slots = matched_slots(a.match_run, slots, a.match_outcome)
             self.client = connect_or_start_carla()
             self.client.set_timeout(60.0)
             write_json(self.run_dir / "run_config.json", {
                 "mode": self.mode, "args": vars(a), "slots": slots, "matrix_version": self.matrix["version"],
                 "sensors": self.sensors_cfg, "weather": self.weather_cfg, "storage": self.storage_cfg,
                 "label_rule": RULE_V1, "provenance": provenance(self.client),
+                "traffic_profile": {"name": a.traffic_profile, "params": self.traffic},
                 "free_gb_at_start": round(shutil.disk_usage(self.run_dir.anchor or ".").free / 1e9, 2)})
         if not hasattr(self, "client"):
             self.client = connect_or_start_carla()
             self.client.set_timeout(60.0)
         done, counts = self.previous_attempts()
-        self.sw = SimWorld(self.client, a.tm_port, self.sensors_cfg, self.weather_cfg, self.matrix)
+        self.sw = SimWorld(self.client, a.tm_port, self.sensors_cfg, self.weather_cfg, self.matrix, self.traffic)
         self.prov = provenance(self.client)
         print(f"Run: {self.run_dir}  slots: {len(slots)}  already accepted: {len(done)}")
         t_run = time.time()
@@ -255,7 +285,7 @@ class Runner:
         self.args.tm_port += 1
         self.client = connect_or_start_carla()
         self.client.set_timeout(60.0)
-        self.sw = SimWorld(self.client, self.args.tm_port, self.sensors_cfg, self.weather_cfg, self.matrix)
+        self.sw = SimWorld(self.client, self.args.tm_port, self.sensors_cfg, self.weather_cfg, self.matrix, self.traffic)
 
     def run_episode(self, sc, ep, rig, rng):
         """Tick until the anchor (first collision or scenario anchor) plus enough post-event frames."""
@@ -379,6 +409,9 @@ def main():
     p.add_argument("--supervise", action="store_true",
                    help="restart with --resume (new TM port) if the CARLA client aborts natively")
     p.add_argument("--max-restarts", type=int, default=20)
+    p.add_argument("--traffic-profile", default="default", help="configs/traffic_profiles.yaml entry (E7)")
+    p.add_argument("--match-run", default=None, help="E7: take town, weather and density of every slot from this run")
+    p.add_argument("--match-outcome", default=None, help="with --match-run: only slots whose clip there has this outcome")
     a = p.parse_args()
     if a.mode == "full" and not a.approved_full:
         sys.exit("--full needs --approved-full (the pilot report must be approved first)")
@@ -399,9 +432,12 @@ def supervise(a):
     import subprocess
     base = [sys.executable, "-u", str(Path(__file__).resolve())]
     passthrough = ["--max-attempts", str(a.max_attempts), "--families", *a.families,
-                   "--slots-per-family", str(a.slots_per_family), "--smoke-town", a.smoke_town]
+                   "--slots-per-family", str(a.slots_per_family), "--smoke-town", a.smoke_town,
+                   "--traffic-profile", a.traffic_profile]
     if a.family_slots:
         passthrough += ["--family-slots", a.family_slots]
+    if a.match_run:
+        passthrough += ["--match-run", a.match_run] + (["--match-outcome", a.match_outcome] if a.match_outcome else [])
     # the supervisor fixes the run folder up front, so a restart always resumes THIS run
     # (bug 2026-10-29: "newest folder by mtime" picked the pilot after audit files were written)
     root = sim_root(yaml.safe_load((CFG / "storage.yaml").read_text()))
@@ -409,7 +445,8 @@ def supervise(a):
         run_dir = Path(a.resume)
         cmd = base + ["--resume", a.resume]
     else:
-        tag = f"{a.mode}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        prefix = a.mode if a.traffic_profile == "default" else a.traffic_profile   # never 'full_*' for E7 runs
+        tag = f"{prefix}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
         run_dir = root / tag
         cmd = base + [f"--{a.mode}", "--run-tag", tag] + (["--approved-full"] if a.approved_full else []) + passthrough
     port = a.tm_port

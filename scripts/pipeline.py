@@ -25,6 +25,8 @@ PY = sys.executable
 SRC = ROOT / "crashtwin" / "src"
 LOGS = ROOT / "outputs" / "logs"
 SIM = ROOT / "outputs" / "sim_v2"
+EXP = ROOT / "outputs" / os.environ.get("CRASHTWIN_EXP", "experiments")
+SIM_CACHE = os.environ.get("CRASHTWIN_SIM_CACHE", "sim_full")
 SEEDS = tuple(int(s) for s in os.environ.get("CRASHTWIN_SEEDS", "0,1").split(","))
 
 
@@ -68,7 +70,7 @@ def jobs():
         j["track_sim"] = [[PY, str(SRC / "features" / "track_videos.py"), "--index", str(full / "index.csv"),
                            "--dataset", "sim_full"]]
         j["cache_sim"] = [[PY, str(SRC / "features" / "build_cache.py"), "--dataset", "sim", "--index",
-                           str(full / "index.csv"), "--tracks", "sim_full", "--sensors"]]
+                           str(full / "index.csv"), "--tracks", "sim_full", "--name", SIM_CACHE, "--sensors"]]
     return j
 
 
@@ -167,9 +169,9 @@ def status():
     feats = sorted(p.name for p in (ROOT / "outputs/processed/features").glob("*.npz"))
     print("caches:", feats)
     plan = experiment_plan()
-    fin = [n for n, *_ in plan if (ROOT / "outputs/experiments" / n / "metrics.json").exists()]
-    part = [n for n, *_ in plan if (ROOT / "outputs/experiments" / n / "ckpt_last.pt").exists() and n not in fin]
-    print(f"experiments: {len(fin)}/{len(plan)} finished; in progress: {part}")
+    fin = [n for n, *_ in plan if (EXP / n / "metrics.json").exists()]
+    part = [n for n, *_ in plan if (EXP / n / "ckpt_last.pt").exists() and n not in fin]
+    print(f"experiments ({EXP.name}): {len(fin)}/{len(plan)} finished; in progress: {part}")
     for f in sorted(LOGS.glob("*.pid")):
         pid = int(f.read_text())
         print(f"job {f.stem}: pid {pid} ({'RUNNING' if pid_alive(pid) else 'not running'})")

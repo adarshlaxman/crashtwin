@@ -1,0 +1,88 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Data}
+\textbf{MetriCrash (CARLA).} The full run covers 3,300 slots over six towns (Town01--04 and Town10HD for
+training and validation; Town05 held out), eight weather and light conditions and three traffic densities.
+Of its \nSimWritten{} clips, \nSimUsable{} are usable (\nSimCrash{} crashes, \nSimNearMiss{} near-misses,
+\nSimNormal{} normal), split into \nSimTrain{} training, \nSimVal{} validation, \nSimTestFam{} familiar-town
+and \nSimTestTfive{} Town05 test clips. Measuring the outcome matters: \nSimRelabel{} usable clips
+(\SimRelabelPct\,\%) did not end as intended, mostly near-miss scenarios ending in a collision
+(\nSimNearMissToCrash{} of \nSimIntendedNearMiss); a generator labelling by intent would have mislabelled or
+discarded them.
+
+\textbf{CCD}~\cite{bao2020ustring}: 1,500 crash and 3,000 normal dashcam clips of 5\,s at 10\,fps. Crash
+clips carry their source-video id; normal clips do not, but consecutive triples come from one video
+(brightness correlates at 0.95 within triples and 0.02 across, and frames continue). The official split
+shares \nCCDCrashSourcesShared{} of the \nCCDCrashSources{} crash sources and \nCCDNormalSourcesShared{} of the
+\nCCDNormalSources{} normal sources between training and test, so we use a source-grouped split
+(80/10/10 per class, fixed seed), as done for DoTA and DADA-2000~\cite{vipulananthan2025stagnet,vipulananthan2026vagnet};
+its test set has \nCCDTest{} videos (\CCDPosRate\,\% crashes, \nCCDEgo{} involving the dashcam car and
+\nCCDOther{} between other vehicles). The two classes were also recorded differently, so recent work
+leaves CCD out~\cite{vipulananthan2025stagnet,vipulananthan2026vagnet}: on our test split, median 5-s clip sizes
+are \CCDQualMbCrash\,MB for crashes and \CCDQualMbNormal\,MB for normal clips, which are darker (median grey
+level \CCDQualGreyNormal{} of 255, against \CCDQualGreyCrash{}). File size alone separates the classes with
+AUROC \CCDQualMbAuc{}, and brightness with \CCDQualGreyAuc. We keep CCD because it is a standard benchmark for
+the AP protocol of~\cite{bao2020ustring} and labels every crash's ego involvement, which our crash-type
+analysis needs; we read its results with this bias in mind (\S\ref{sec:discussion}).
+
+\textbf{Nexar}~\cite{moura2025nexar,nexar2025dataset}: 1,500 training videos (collisions and near-misses
+as positives) and the official public (667) and private (677) test partitions, whose videos end 0.5, 1.0 or
+1.5\,s before the event. Training videos are cut to 12\,s windows ending 0.5\,s after the event (a seeded
+random window for negatives); 15\,\% form the validation set.
+
+\textbf{TUMTraf-Accid3nD}~\cite{zimmer2025accid3nd}: 3D-labelled roadside highway recordings, used only
+as the real reference for traffic kinematics. The release used holds twelve sequences of about two minutes
+each; one camera's labels (north, 16\,mm) give \nRealPairs{} car-following samples at 1\,Hz from
+the ten sequences where they contain following vehicles. It is a small reference recorded around accidents,
+not a survey of highway traffic.
+
+\subsection{Metrics}
+Let $\hat p_i=\max_{t<t_{e,i}}p_{i,t}$ be the peak score of video $i$ before its event (the whole clip
+for negatives).
+\begin{itemize}
+\item \textbf{CCD-protocol AP}~\cite{bao2020ustring,karim2022dsta}, computed with an exact port of the
+UString evaluation code. For each threshold $\eta$ on a $10^{-3}$ grid, positives with $\hat p_i\ge\eta$ are
+detected; precision divides them by all videos with $\hat p_i\ge\eta$, and recall by all positives.
+AP is the trapezoidal area under the precision--recall curve, keeping the highest precision at each recall
+level.
+\item \textbf{Nexar mAP}~\cite{moura2025nexar}: the official metric, which scores each video by its
+\emph{last-frame} probability and averages the APs of the 0.5, 1.0 and 1.5\,s time-to-accident groups, on
+the public and private partitions.
+\item \textbf{Warning time and false alarms.} At the operating threshold $\eta^\ast$, the highest that warns
+before the event on at least 80\,\% of \emph{validation} positives, we report the mean warning time
+$(t_e-t_{\mathrm{first}})\Delta$ over warned test positives and false alarms per minute of negative video,
+counting alarm onsets (rising edges of $p_t\ge\eta^\ast$).
+\item \textbf{AUROC} $=\Pr(\hat p^{+}>\hat p^{-})+\tfrac12\Pr(\hat p^{+}=\hat p^{-})$ is used where test subsets differ
+in prevalence (the CCD crash-type analysis), as it is prevalence-independent (chance is 0.5).
+\end{itemize}
+
+\subsection{Statistics}
+Every configuration is trained with five seeds; unless a caption says otherwise, tables report mean
+$\pm$ standard deviation over seeds. To compare configurations $A$ and $B$ on test set $V$ we use the
+seed-averaged video-level AP, $m_A(V')=\frac{1}{S}\sum_{s=1}^{S}\mathrm{AP}\bigl(\{q^{A,s}_i\}_{i\in V'}\bigr)$,
+and the difference $\Delta=m_A(V)-m_B(V)$. The video score $q_i$ is $\hat p_i$ on CCD and CARLA and, as in
+the official metric, the last-frame probability on Nexar; AP is non-interpolated, $\sum_n(R_n-R_{n-1})P_n$,
+on Nexar pooled over the three time-to-accident groups, so $\Delta$ differs slightly from the difference of
+the corresponding table entries. Its 95\,\% confidence interval and two-sided $p$-value come from $B=2{,}000$
+paired, class-stratified bootstrap resamples $V'$ of the test videos~\cite{efron1993bootstrap}, the same
+$V'$ for $A$ and $B$:
+\begin{equation}
+  p=\min\Bigl(1,\ 2\min\bigl(\Pr{}^\ast(\Delta^\ast\le0),\ \Pr{}^\ast(\Delta^\ast\ge0)\bigr)\Bigr).
+\end{equation}
+$p$-values are Holm-adjusted~\cite{holm1979} within each family of comparisons. Traffic-kinematics
+distributions are compared with the two-sample Kolmogorov--Smirnov statistic and $W_1$.
+
+\subsection{Experiments}
+\begin{itemize}
+\item \textbf{E1} CARLA only (model selection on CARLA validation only).
+\item \textbf{E2} real only (CCD + Nexar) at $f\in\{10,25,50,100\}\,\%$.
+\item \textbf{E3} CARLA + real at the same nested fractions.
+\item \textbf{E4} camera features + radar / LiDAR / depth / all sensor features, trained and tested in CARLA.
+\item \textbf{E5} simulator fidelity: CARLA vs.\ Accid3nD car-following kinematics.
+\item \textbf{E6} robustness by condition (light, weather, scene).
+\item \textbf{E8} cue removal: E1 and E2 at 100\,\% trained without proximity features
+(\S\ref{sec:results}).
+\item \textbf{E7} traffic calibration: E1 and E3 at 10\,\% trained with identical positives and matched normal
+clips from default or calibrated traffic (\S\ref{sec:calibration}).
+\end{itemize}

@@ -1,7 +1,9 @@
 """Real-data indexes and clip-level split manifests (Phase 2, step 1). Read-only on datasets/.
 
 CCD   : official split (vgg16_features/train.txt, test.txt; 3,600 / 900). Validation = 10 % of the
-        official train, grouped by YouTube source id for crash clips (no source id for normal clips).
+        official train. Clips are grouped by source video: crash clips by YouTube id; normal clips, which
+        CCD gives without a source id, in consecutive triples (000001-000003, ...), which are cut from one
+        video (2026-11-11: brightness correlation 0.95 within triples vs 0.02 across, continuous frames).
 Nexar : official partitions. train -> 85 % train / 15 % val (stratified by label, seeded);
         test-public and test-private stay test sets, reported separately.
 Output: outputs/index/ccd.csv, outputs/index/nexar.csv (one row per video)."""
@@ -43,7 +45,8 @@ def build_ccd():
                      "path": str(CCD / "videos" / "Crash-1500" / f"{vid}.mp4")})
     for p in sorted((CCD / "videos" / "Normal").glob("*.mp4")):
         rows.append({"clip_id": f"ccd_neg_{p.stem}", "file": f"negative/{p.stem}", "label": 0, "event_frame": None,
-                     "daynight": None, "weather": None, "ego_involved": None, "source_group": f"neg{p.stem}",
+                     "daynight": None, "weather": None, "ego_involved": None,
+                     "source_group": f"negsrc{(int(p.stem) - 1) // 3:04d}",
                      "path": str(p)})
     df = pd.DataFrame(rows)
     part = {}
@@ -70,7 +73,7 @@ def build_ccd():
             n += int((sel & (df.source_group == g)).sum())
         df.loc[sel & df.source_group.isin(chosen), "split_official"] = "val"
     # (2) split_grouped (PRIMARY for E2/E3): the official split shares 107 of 133 YouTube
-    # sources between train and test, so crash clips are re-split by source, 80/10/10.
+    # sources between train and test, so clips are re-split by source video, 80/10/10.
     df["split_grouped"] = None
     for label in (0, 1):
         sel = df.label == label

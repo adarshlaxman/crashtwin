@@ -12,8 +12,8 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 ROOT = Path(os.environ.get("CRASHTWIN_ROOT") or Path(__file__).resolve().parents[3])   # project folder (contains crashtwin/)
-EXP = ROOT / "outputs" / "experiments"
-RES = ROOT / "outputs" / "results"
+EXP = ROOT / "outputs" / os.environ.get("CRASHTWIN_EXP", "experiments")
+RES = ROOT / "outputs" / os.environ.get("CRASHTWIN_RESULTS", "results")
 FIG = RES / "figures"
 # reference categorical palette, fixed order: slot 1 blue, 2 orange, 3 aqua
 C_REAL, C_MIX, C_SIM = "#2a78d6", "#eb6834", "#1baf7a"

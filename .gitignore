@@ -30,7 +30,7 @@ data/
 *.pth
 *.onnx
 *.engine
-models/
+/models/
 
 # Logs, temp, partial writes
 *.log
@@ -51,3 +51,10 @@ desktop.ini
 .vscode/
 .idea/
 ~$*
+
+# LaTeX build intermediates (Tectonic regenerates them; main.pdf, numbers.tex, tables/ and figures/ are kept)
+paper/latex/*.aux
+paper/latex/*.bbl
+paper/latex/*.blg
+paper/latex/*.out
+paper/latex/*.synctex.gz

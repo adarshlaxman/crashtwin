@@ -25,8 +25,14 @@ def ccd_protocol(preds, labels, toas, n_frames_total, fps=10.0):
         preds_eval.append(p)
     labels = np.asarray(labels)
     total_seconds = n_frames_total / fps
-    P, R, Tm = [], [], []
-    for th in np.arange(max(min_pred, 0), 1.0, 0.001):
+    thresholds = np.arange(max(min_pred, 0), 1.0, 0.001)
+    # Zero-padded arrays exactly as in UString: the unused tail (recall 0) sorts first and is dropped by
+    # rep[1:], and the padding also fixes numpy's order of tied recalls. (Fixed 2026-11-11: the earlier port
+    # stored only real points, so rep[1:] dropped the lowest real recall level.)
+    n = max(sum(len(p) for p in preds_eval), len(thresholds) + 1)
+    P, R, Tm = np.zeros(n), np.zeros(n), np.zeros(n)
+    cnt = 0
+    for th in thresholds:
         tp = tp_fp = time = counter = 0.0
         for p, y, toa in zip(preds_eval, labels, toas):
             hit = np.where(p * y >= th)[0]
@@ -35,18 +41,22 @@ def ccd_protocol(preds, labels, toas, n_frames_total, fps=10.0):
                 time += hit[0] / float(toa)
                 counter += 1
             tp_fp += float((p >= th).any())
-        if tp_fp == 0 or labels.sum() == 0 or counter == 0:
+        if tp_fp == 0:
             continue
-        P.append(tp / tp_fp)
-        R.append(tp / labels.sum())
-        Tm.append(1 - time / counter)
-    if not R:
+        P[cnt] = tp / tp_fp
+        if labels.sum() == 0:
+            continue
+        R[cnt] = tp / labels.sum()
+        if counter == 0:
+            continue
+        Tm[cnt] = 1 - time / counter
+        cnt += 1
+    if cnt == 0:
         return {"AP": 0.0, "mTTA": 0.0, "TTA_R80": 0.0}
-    P, R, Tm = map(np.array, (P, R, Tm))
     order = np.argsort(R)
     P, R, Tm = P[order], R[order], Tm[order]
     _, rep = np.unique(R, return_index=True)
-    rep = rep[1:] if len(rep) > 1 else rep
+    rep = rep[1:]
     newP, newT = np.zeros(len(rep)), np.zeros(len(rep))
     for i in range(len(rep) - 1):
         newT[i] = np.max(Tm[rep[i]:rep[i + 1]])
@@ -57,8 +67,7 @@ def ccd_protocol(preds, labels, toas, n_frames_total, fps=10.0):
     for i in range(1, len(newP)):
         ap += (newP[i - 1] + newP[i]) * (newR[i] - newR[i - 1]) / 2
     mtta = float(np.mean(newT) * total_seconds)
-    idx = np.where(newR >= 0.8)[0]
-    tta80 = float(newT[idx[0]] * total_seconds) if len(idx) else float("nan")
+    tta80 = float(newT[np.argmin(np.abs(newR - 0.8))] * total_seconds)    # UString: recall level nearest 0.8
     return {"AP": float(ap), "mTTA": mtta, "TTA_R80": tta80}
 
 

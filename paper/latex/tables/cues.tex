@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Proximity cues. Left: AUROC of each cue alone as a crash score on the CARLA, Nexar and CCD test sets ($>0.5$: crashes show more of it; scored part of the clip as in the metrics, Nexar: last second). Right: Spearman correlation of the cue with the seed-averaged score of CARLA-only and real-only (100\,\%) training on CCD's normal clips.}
+\label{tab:cues}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Cue & CARLA & Nexar & CCD & $\rho$ CARLA only & $\rho$ real \\
+\midrule
+Number of tracks & 0.68 & 0.63 & 0.28 & \ensuremath{+0.36} & \ensuremath{-0.45} \\
+Area of top track & 0.64 & 0.70 & 0.26 & \ensuremath{+0.51} & \ensuremath{-0.36} \\
+Bottom edge of top track & 0.62 & 0.64 & 0.30 & \ensuremath{+0.43} & \ensuremath{-0.34} \\
+Largest expansion rate & 0.89 & 0.65 & 0.52 & \ensuremath{+0.63} & \ensuremath{-0.03} \\
+\bottomrule
+\end{tabular}}
+\end{table}

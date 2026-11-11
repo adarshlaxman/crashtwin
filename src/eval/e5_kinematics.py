@@ -27,7 +27,8 @@ from geometry import box_corners, footprint_gap, predicted_ttc  # noqa: E402
 
 ROOT = Path(os.environ.get("CRASHTWIN_ROOT") or Path(__file__).resolve().parents[3])   # project folder (contains crashtwin/)
 ZIPS = ROOT / "datasets" / "real_accid3nd" / "zips"
-RES = ROOT / "outputs" / "results"
+RES = ROOT / "outputs" / os.environ.get("CRASHTWIN_RESULTS", "results")
+REAL_TRAFFIC = ROOT / "outputs" / "results" / "e5_accid3nd_traffic.csv"   # real reference, computed once (v1)
 CAMS = ("s040_camera_basler_north_16mm", "s050_camera_basler_south_16mm")
 STEP = 5          # every 5th frame of 25 Hz = 5 Hz
 PRE_S = 5.0
@@ -293,7 +294,7 @@ def traffic_accid3nd():
     pd.DataFrame(rows).to_csv(RES / "e5_accid3nd_traffic.csv", index=False)
 
 
-def traffic_carla(run_dir):
+def traffic_carla(run_dir, tag=""):
     sys.path.insert(0, str(ROOT / "crashtwin" / "src" / "generator"))
     from io_utils import local_path, read_table
     idx = pd.read_csv(Path(run_dir) / "index.csv")
@@ -316,14 +317,15 @@ def traffic_carla(run_dir):
             scene = "highway" if r.town.startswith("Town04") else "urban"
             for f, l in following_pairs(pd.DataFrame(recs)):
                 rows.append(traffic_rows(f, l, "carla", scene) | {"clip": r.scenario_id})
-    pd.DataFrame(rows).to_csv(RES / "e5_carla_traffic.csv", index=False)
+    RES.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_csv(RES / f"e5_carla_traffic{'_' + tag if tag else ''}.csv", index=False)
     print(f"CARLA following samples: {len(rows)}")
 
 
-def compare_traffic():
+def compare_traffic(tag=""):
     from scipy.stats import ks_2samp, wasserstein_distance
-    real = pd.read_csv(RES / "e5_accid3nd_traffic.csv")
-    sim = pd.read_csv(RES / "e5_carla_traffic.csv")
+    real = pd.read_csv(REAL_TRAFFIC if REAL_TRAFFIC.exists() else RES / "e5_accid3nd_traffic.csv")
+    sim = pd.read_csv(RES / f"e5_carla_traffic{'_' + tag if tag else ''}.csv")
     out = []
     for scene in ("highway", "all"):
         b_all = sim if scene == "all" else sim[sim.scene == "highway"]
@@ -336,7 +338,7 @@ def compare_traffic():
             out.append({"carla_subset": scene, "quantity": col, "real_n": len(a), "real_median": a.median(),
                         "carla_n": len(b), "carla_median": b.median(), "wasserstein": wasserstein_distance(a, b),
                         "ks_stat": ks.statistic, "ks_p": ks.pvalue})
-    pd.DataFrame(out).to_csv(RES / "e5_traffic_comparison.csv", index=False)
+    pd.DataFrame(out).to_csv(RES / f"e5_traffic_comparison{'_' + tag if tag else ''}.csv", index=False)
     print(pd.DataFrame(out).round(3).to_string(index=False))
 
 
@@ -344,7 +346,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("cmd", choices=["accid3nd", "carla", "compare", "traffic_accid3nd", "traffic_carla", "compare_traffic"])
     p.add_argument("--run", default=None)
+    p.add_argument("--tag", default="", help="suffix for the traffic files, e.g. default / calibrated")
     a = p.parse_args()
     {"accid3nd": accid3nd, "carla": lambda: carla(a.run), "compare": compare,
-     "traffic_accid3nd": traffic_accid3nd, "traffic_carla": lambda: traffic_carla(a.run),
-     "compare_traffic": compare_traffic}[a.cmd]()
+     "traffic_accid3nd": traffic_accid3nd, "traffic_carla": lambda: traffic_carla(a.run, a.tag),
+     "compare_traffic": lambda: compare_traffic(a.tag)}[a.cmd]()

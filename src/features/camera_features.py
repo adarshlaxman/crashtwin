@@ -108,5 +108,5 @@ def build(index_df, dataset, with_sensors=False):
     meta = pd.DataFrame(items)
     ev = meta["event_time_s"].astype(float).to_numpy() if "event_time_s" in meta else np.full(N, np.nan)
     y = meta["label"].astype(int).to_numpy()
-    tte = np.where(y[:, None] == 1, ev[:, None] - times, np.inf).astype(np.float32)
+    tte = np.where(y[:, None] == 1, np.round(ev[:, None] - times, 3), np.inf).astype(np.float32)
     return {"X": X, "S": S, "mask": mask, "times": times, "y": y, "tte": tte}, meta

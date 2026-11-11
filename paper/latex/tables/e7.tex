@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{E7: matched normal clips with default vs.\ calibrated traffic (mean $\pm$ s.d.\ over seeds).}
+\label{tab:e7}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Training data & Nexar pub. & Nexar priv. & CCD grp. \\
+\midrule
+CARLA only, default & 0.634\,$\pm$\,0.007 & 0.632\,$\pm$\,0.011 & 0.236\,$\pm$\,0.005 \\
+CARLA only, calibrated & 0.621\,$\pm$\,0.008 & 0.615\,$\pm$\,0.003 & 0.255\,$\pm$\,0.012 \\
+\midrule
+CARLA + real 10\,\%, default & 0.585\,$\pm$\,0.037 & 0.543\,$\pm$\,0.031 & 0.514\,$\pm$\,0.043 \\
+CARLA + real 10\,\%, calibrated & 0.571\,$\pm$\,0.024 & 0.541\,$\pm$\,0.028 & 0.545\,$\pm$\,0.067 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\columnwidth}{\scriptsize Identical positives (1,140 clips); 164 matched normal slots per profile.}
+\end{table}

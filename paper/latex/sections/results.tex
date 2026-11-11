@@ -1,0 +1,124 @@
+\section{Results}
+\label{sec:results}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_transfer.pdf}
+\caption{Sim-to-real transfer (E1--E3), mean $\pm$ s.d.\ over five seeds. Real-only (E2) and CARLA + real (E3)
+training against the fraction of real training data; the dashed line is CARLA-only training (E1). Nexar:
+official mAP; CCD: AP of the CCD protocol on the source-grouped test split.}
+\label{fig:transfer}
+\end{figure*}
+
+\input{tables/main.tex}
+\input{tables/effect.tex}
+
+\subsection{Sim-to-real transfer (E1--E3)}
+Fig.~\ref{fig:transfer} and Table~\ref{tab:main} summarise the transfer experiments, and
+Table~\ref{tab:effect} tests the effect of adding CARLA data. Real-only training (E2) improves steadily with
+more real data on both benchmarks.
+
+\textbf{CARLA only.} Without any real data, the model reaches a Nexar mAP of \EoneNexPub{} on the public and
+\EoneNexPriv{} on the private test set, at least as high as real-only training on 10\,\% of the real data
+(\EtwoTenNexPub{} and \EtwoTenNexPriv); in the paired test on video-level AP the difference is
+\DEonevsEtwoTenNexPriv{} (\DEonevsEtwoTenNexPrivP) on the private and \DEonevsEtwoTenNexPub{}
+(\DEonevsEtwoTenNexPubP) on the public set. On CCD the same model reaches an AP of only \EoneCCD, below the
+chance level of \CCDChance{} and far below real-only training on 10\,\% of the data (\EtwoTenCCD;
+$\Delta=\DEonevsEtwoTenCCD$, \DEonevsEtwoTenCCDP).
+
+\textbf{CARLA plus real data.} Adding the CARLA clips to the real training data changes Nexar AP by small
+amounts of either sign. The only significant change is a gain on the private test set at 10\,\% real data
+($\Delta=\DEthreeTenvsEtwoTenNexPriv$, 95\,\% CI [\DEthreeTenvsEtwoTenNexPrivLo, \DEthreeTenvsEtwoTenNexPrivHi],
+\DEthreeTenvsEtwoTenNexPrivP); with all real data the two are indistinguishable on Nexar
+($\Delta=\DEthreeHundredvsEtwoHundredNexPub$ and \DEthreeHundredvsEtwoHundredNexPriv). On CCD, adding CARLA
+lowers AP significantly at every fraction, by \DEthreeTenvsEtwoTenCCD{} at 10\,\% and
+\DEthreeHundredvsEtwoHundredCCD{} at 100\,\% real data, so the loss shrinks as the real data grow.
+
+\textbf{Operating point.} At the threshold that reaches 80\,\% recall on the validation set, the best CCD
+models warn \EtwoHundredWarn\,s (real only) and \EthreeHundredWarn\,s (CARLA + real) before the crash with
+\EtwoHundredFA{} and \EthreeHundredFA{} false alarms per minute of normal driving. The CARLA-only threshold,
+chosen on CARLA validation clips, does not transfer: it raises \EoneFA{} false alarms per minute on CCD.
+
+\input{tables/cues.tex}
+
+\subsection{Why CARLA data hurt on CCD}
+\textbf{Proximity cues.} Table~\ref{tab:cues} points to an explanation. In CARLA and on Nexar, crash clips show more tracked objects, and a larger and lower (nearer) top-ranked object, than normal
+clips: each of these cues alone scores crashes above normal clips (AUROC \CueMinCarla--\CueMaxCarla{} in CARLA
+and \CueMinNexar--\CueMaxNexar{} on Nexar). On CCD they point the other way. Its normal clips contain on average
+\CueTracksCCDNormal{} tracked objects per frame against \CueTracksCCDCrash{} before a crash, and each cue alone
+ranks normal clips above crashes (AUROC \CueMinCCD--\CueMaxCCD). The CARLA-only model's scores on CCD's normal
+clips rise with these cues (Spearman $\rho$ from \RhoMinEone{} to \RhoMaxEone), whereas the scores of real-only
+training fall with them ($\rho$ from \RhoMinEtwoHundred{} to \RhoMaxEtwoHundred). CARLA training thus teaches a proximity prior that holds in the simulator and on
+Nexar but is reversed on CCD, plausibly because of how its normal and crash clips were collected;
+real-trained models learn the reversal. Neither brightness (AUROC \EoneAucBright{} on the \nCCDBrightCrash{}
+crash and \nCCDBrightNormal{} normal clips with a mean grey level above 90) nor the longer scoring window of
+normal clips (\EoneAucMatched{} with at most \nCCDMatchedFrames{} frames per clip) removes the inversion of
+CARLA-only training (\EoneAucProt{} overall).
+
+\input{tables/e8.tex}
+
+\textbf{Removing the cues (E8).} To test this explanation, we retrain without the proximity features (the
+number of tracks, and the bottom edge, width, height, area and area change of every track), keeping the motion
+cues (expansion rate, image TTC, optical flow), lateral position, class and track age (Table~\ref{tab:e8}).
+CARLA-only training then loses its inversion on CCD: AP rises from \EoneCCD{} to \EeightSimCCD{}
+($\Delta=\DEeightSimvsEoneCCD$, \DEeightSimvsEoneCCDP; chance \CCDChance), while Nexar mAP falls from \EoneNexPub{}
+and \EoneNexPriv{} to \EeightSimNexPub{} and \EeightSimNexPriv{}, where the removed cues point the right way.
+Real-only training needs the cues on both benchmarks (Nexar \EeightRealNexPub{} and \EeightRealNexPriv, CCD
+\EeightRealCCD{} without them). The proximity features thus carry real information, and on CCD they are what
+makes CARLA-only training worse than chance.
+
+\textbf{Crash types.} Of the \nCCDCrash{} crashes in the CCD test split, \nCCDOther{} are between other
+vehicles, a crash type that MetriCrash never stages. Scoring each crash type against the same normal clips,
+every model ranks ego crashes higher (AUROC, mean over seeds); for real-only training the gap narrows from
+\EtwoTenAucGap{} at 10\,\% to \EtwoHundredAucGap{} at 100\,\% real data. Adding CARLA to 10\,\% real data
+lowers the AUROC of both types, more for crashes between other vehicles (\DAucEthreeTenvsEtwoTenOther,
+\DAucEthreeTenvsEtwoTenOtherP) than for ego crashes (\DAucEthreeTenvsEtwoTenEgo, \DAucEthreeTenvsEtwoTenEgoP),
+but the difference between the two drops is not significant after correction (\DAucEthreeTenvsEtwoTenGap,
+\DAucEthreeTenvsEtwoTenGapP; Holm over 12 paired comparisons). The missing crash type is therefore not the main
+reason for the loss on CCD. CCD's recording bias does not distort this comparison: file size separates
+ego and other-vehicle crashes from the normal clips equally well (AUROC \CCDQualMbAucEgo{} and
+\CCDQualMbAucOther).
+
+\subsection{Sensor fusion inside the simulator (E4)}
+Adding simulated radar, LiDAR and depth features to the camera features raises the CARLA test
+AP with every sensor, more in the held-out town (Town05: from \EoneSimTfive{} to \EfourRadarSimTfive{} with radar,
+\EfourLidarSimTfive{} with LiDAR, \EfourDepthSimTfive{} with depth and \EfourAllSimTfive{} with all three) than in
+the familiar towns, which closes the gap between them (camera only: \EoneSimFam{} familiar vs.\ \EoneSimTfive{}
+held out; all sensors: \EfourAllSimFam{} vs.\ \EfourAllSimTfive). All gains are significant ($p<0.001$). These
+numbers are an upper bound: the simulated sensors are noise-free, and their range, closing-speed and
+time-to-collision features are close to the quantities that define the labels (\S\ref{sec:labels}).
+
+\input{tables/traffic.tex}
+
+\subsection{Traffic calibration and simulator fidelity (E5, E7)}
+Over the 15 settings of the grid, the objective of Eq.~(\ref{eq:calib}) ranges from \CalJ{} to \CalJmax.
+The best setting, a speed difference of \CalSpeedDiff\,\% and a following distance of \CalDistance\,m, improves
+on the Traffic Manager default only slightly (\CalJ{} vs.\ \CalJdefault; Table~\ref{tab:traffic}). The
+Traffic Manager keeps every vehicle near a target speed set relative to the speed limit, so the faster part of
+the real distribution is out of reach: even at the fastest setting
+99\,\% of CARLA speeds stay below \CalSpeedQmax\,m/s, while 10\,\% of the real ones exceed \RealSpeedQninety\,m/s.
+The median time headway stays between \CalHeadwayMin{} and \CalHeadwayMax\,s in every setting, against
+\RealHeadway\,s in the real traffic. Within this parameter space, the realism of CARLA's traffic is limited by
+the Traffic Manager's driving model rather than by its settings.
+
+\input{tables/e7.tex}
+
+\textbf{Regenerated clips (E5) and training with them (E7).} Of the \nEsevenSlotsRegen{} regenerated slots,
+\nEsevenWritten{} produced a clip (the others were lost to simulator aborts or spawn failures):
+\nEsevenRegenNormal{} were normal again, \nEsevenRegenConflict{} ended in a crash or near-miss and
+\nEsevenRegenInvalid{} were borderline. The \nEsevenSlots{} slots that are normal and usable in both runs form
+the E7 pairs. In their clips the calibrated setting barely changes car-following (Table~\ref{tab:traffic}:
+median speed \EfiveDefSpeed{} vs.\ \EfiveCalSpeed\,m/s, gap \EfiveDefGap{} vs.\ \EfiveCalGap\,m, headway
+\EfiveDefHeadway{} vs.\ \EfiveCalHeadway\,s; $J$ \EfiveDefJ{} vs.\ \EfiveCalJ{} over the \nEfiveSlots{} pairs
+with car-following samples). Accordingly, training with the
+calibrated instead of the default normal clips (Table~\ref{tab:e7}) changes Nexar and CCD AP only by small
+amounts of either sign (CARLA + real 10\,\%: \DEsevenCalTenvsEsevenDefTenNexPub{} and
+\DEsevenCalTenvsEsevenDefTenNexPriv{} on Nexar, \DEsevenCalTenvsEsevenDefTenCCD{} on CCD).
+% significance wording checked against stats_tests.csv after the final run
+
+\subsection{Robustness by condition (E6)}
+Per-condition AP on Nexar varies more between its two test partitions than between training regimes: on
+highway clips, CARLA-only training reaches a video-level AP of \EoneEsixHighway{} on the public
+(\nEsixHighway{} videos) but \EoneEsixPrivHighway{} on the private partition (\nEsixPrivHighway), real-only
+training \EtwoHundredEsixHighway{} and \EtwoHundredEsixPrivHighway, and dark (\nEsixDark{} videos) or rainy
+groups are small. We draw no condition-specific conclusions.

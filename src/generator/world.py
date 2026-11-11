@@ -45,11 +45,12 @@ def base_type(bp):
 
 
 class SimWorld:
-    def __init__(self, client, tm_port, sensors_cfg, weather_cfg, matrix):
+    def __init__(self, client, tm_port, sensors_cfg, weather_cfg, matrix, traffic=None):
         self.client = client
         self.tm_port = tm_port
         self.tm = client.get_trafficmanager(tm_port)
         self.sensors_cfg, self.weather_cfg, self.matrix = sensors_cfg, weather_cfg, matrix
+        self.traffic = dict(traffic or {})   # traffic profile (configs/traffic_profiles.yaml); {} = TM defaults
         self.world = None
         self.town = None
         self.original_settings = None
@@ -74,6 +75,7 @@ class SimWorld:
         s.max_substeps = self.sensors_cfg["max_substeps"]
         self.world.apply_settings(s)
         self.tm.set_synchronous_mode(True)
+        self.apply_traffic()
         excl = set(self.matrix["ego"]["exclude"])
         vehicles = self.lib.filter("vehicle.*")
         self.bps = {k: [] for k in ("car", "van", "truck", "bus", "motorcycle", "bicycle")}
@@ -83,6 +85,14 @@ class SimWorld:
                 self.bps[bt].append(bp)
         self.ego_bps = [bp for bp in self.bps["car"] if bp.id.replace("vehicle.", "") not in excl]
         self.walker_bps = list(self.lib.filter("walker.pedestrian.*"))
+
+    def apply_traffic(self):
+        """Traffic profile (E7): global TM speed difference and following distance. {} = TM defaults."""
+        t = getattr(self, "traffic", None) or {}
+        if t.get("global_speed_difference_pct") is not None:
+            self.tm.global_percentage_speed_difference(float(t["global_speed_difference_pct"]))
+        if t.get("global_distance_m") is not None:
+            self.tm.set_global_distance_to_leading_vehicle(float(t["global_distance_m"]))
 
     def release_sync(self):
         if self.world is not None and self.original_settings is not None:

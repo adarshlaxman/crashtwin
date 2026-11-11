@@ -194,5 +194,93 @@ class TestValidator(unittest.TestCase):         # U9
         self.assertIn("L6", res["warned"])
 
 
+class TestFinalAdditions(unittest.TestCase):       # 2026-11-11: E7 traffic profile, statistics, portability
+    def test_traffic_profile_default_changes_nothing(self):
+        from unittest import mock
+        from world import SimWorld
+        tm = mock.Mock()
+        client = mock.Mock(get_trafficmanager=mock.Mock(return_value=tm))
+        SimWorld(client, 8000, {}, {}, {}).apply_traffic()
+        self.assertEqual(tm.method_calls, [])          # default profile: Traffic Manager untouched
+        SimWorld(client, 8000, {}, {}, {}, {"global_speed_difference_pct": -15, "global_distance_m": 2.5}).apply_traffic()
+        tm.global_percentage_speed_difference.assert_called_once_with(-15.0)
+        tm.set_global_distance_to_leading_vehicle.assert_called_once_with(2.5)
+
+    def test_holm_adjustment(self):
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src" / "eval"))
+        from stats_tests import holm
+        np.testing.assert_allclose(holm(np.array([0.01, 0.04, 0.03])), [0.03, 0.06, 0.06])
+        np.testing.assert_allclose(holm(np.array([0.5, 0.9])), [1.0, 1.0])
+
+    def test_local_path_reanchors_old_root(self):
+        from io_utils import PROJECT_ROOT, local_path
+        p = local_path(r"C:\CARLA_Project\outputs\no_such_dir_xyz\clip\rgb.mp4")
+        self.assertEqual(p, PROJECT_ROOT / "outputs" / "no_such_dir_xyz" / "clip" / "rgb.mp4")
+
+    def test_ccd_protocol_matches_ustring(self):
+        """The port must equal UString's evaluation() (zero-padded arrays) on AP, mTTA and TTA@R80."""
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src" / "eval"))
+        from metrics import ccd_protocol
+
+        def ustring(all_pred, all_labels, toas, fps=10.0):        # transcription of UString evaluation()
+            preds_eval, min_pred, n_frames = [], np.inf, 0
+            for i, toa in enumerate(toas):
+                pred = all_pred[i, :int(toa)] if all_labels[i] > 0 else all_pred[i, :]
+                min_pred = min(min_pred, np.min(pred))
+                preds_eval.append(pred)
+                n_frames += len(pred)
+            total_seconds = all_pred.shape[1] / fps
+            P, R, T = np.zeros(n_frames), np.zeros(n_frames), np.zeros(n_frames)
+            cnt = 0
+            for th in np.arange(max(min_pred, 0), 1.0, 0.001):
+                tp = tp_fp = time = counter = 0.0
+                for i in range(len(preds_eval)):
+                    hit = np.where(preds_eval[i] * all_labels[i] >= th)[0]
+                    tp += float(len(hit) > 0)
+                    if len(hit) > 0:
+                        time += hit[0] / float(toas[i])
+                        counter += 1
+                    tp_fp += float(len(np.where(preds_eval[i] >= th)[0]) > 0)
+                if tp_fp == 0:
+                    continue
+                P[cnt] = tp / tp_fp
+                if np.sum(all_labels) == 0:
+                    continue
+                R[cnt] = tp / np.sum(all_labels)
+                if counter == 0:
+                    continue
+                T[cnt] = 1 - time / counter
+                cnt += 1
+            order = np.argsort(R)
+            P, R, T = P[order], R[order], T[order]
+            _, rep = np.unique(R, return_index=True)
+            rep = rep[1:]
+            nT, nP = np.zeros(len(rep)), np.zeros(len(rep))
+            for i in range(len(rep) - 1):
+                nT[i] = np.max(T[rep[i]:rep[i + 1]])
+                nP[i] = np.max(P[rep[i]:rep[i + 1]])
+            nT[-1], nP[-1] = T[rep[-1]], P[rep[-1]]
+            nR = R[rep]
+            ap = nP[0] * nR[0] if nR[0] != 0 else 0.0
+            for i in range(1, len(nP)):
+                ap += (nP[i - 1] + nP[i]) * (nR[i] - nR[i - 1]) / 2
+            st, sr = nT[np.argsort(nR)], np.sort(nR)
+            return ap, np.mean(nT) * total_seconds, st[np.argmin(np.abs(sr - 0.8))] * total_seconds
+
+        rng = np.random.default_rng(0)
+        for _ in range(4):
+            n, T = 40, 50
+            y = (rng.random(n) < 0.4).astype(int)
+            toa = np.where(y == 1, rng.integers(20, 45, n), T)
+            pred = np.clip(rng.random((n, T)) * 0.6 + y[:, None] * np.linspace(0, 0.4, T), 0, 1)
+            ap, mtta, tta80 = ustring(pred, y, toa)
+            res = ccd_protocol(list(pred), y, toa, n_frames_total=T)
+            self.assertAlmostEqual(res["AP"], ap, places=9)
+            self.assertAlmostEqual(res["mTTA"], mtta, places=9)
+            self.assertAlmostEqual(res["TTA_R80"], tta80, places=9)
+
+
 if __name__ == "__main__":
     unittest.main()

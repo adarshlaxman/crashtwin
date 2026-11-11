@@ -1,0 +1,48 @@
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\textbf{When do simulated crashes help?} On Nexar, CARLA-only training is worth at least 10\,\% of the real data,
+and CARLA data help when real data are scarce. This agrees with Kim et~al.'s finding that game crashes can stand
+in for real ones in dashcam collision prediction~\cite{kim2019crash} and qualifies the view that only real data are
+useful~\cite{goldshmidt2025badas}: the gains are real but small and vanish with all real data. On CCD, CARLA data
+hurt at every fraction. Our analysis points to the proximity cues CARLA teaches: more and nearer objects mean
+danger in CARLA and Nexar, but CCD's normal clips are denser than its pre-crash moments, so a CARLA-trained model
+ranks them as dangerous. This reflects benchmark assembly, not real driving, and shows that benchmarks can reward
+cues a physically sensible prior gets wrong. Removing the proximity features (E8) supports this: CARLA-only
+training is no longer below chance on CCD, at a cost on Nexar. The crash type the generator lacks plays a smaller
+role: all models rank other-vehicle crashes lower, but adding CARLA lowers both types, and the difference is not
+significant. Testing this correlational finding would need other-vehicle crash families in the generator.
+
+\textbf{Benchmark hygiene.} CCD's official split shares source videos between training and test, for crashes
+and, since normal clips come in triples cut from one video, for normal driving. Its two classes also differ in
+recording: file size alone separates them with AUROC \CCDQualMbAuc. We therefore use a source-grouped split, as
+recent work does for DoTA and DADA-2000~\cite{vipulananthan2025stagnet,
+vipulananthan2026vagnet}, read absolute CCD scores with caution and rely on paired comparisons.
+
+\textbf{Measured labels.} \SimRelabelPct\,\% of the usable clips had an unintended outcome. Generators that keep
+only colliding runs~\cite{chen2026physics} or remove unintended outcomes by hand~\cite{picek2026accident} lose
+these clips or need manual review; measuring outcomes keeps them, with near-misses and normal driving from the
+same scenarios. The near-miss (1.5\,m, 1.5\,s) and normal-driving (3\,s) thresholds are design choices, and
+borderline runs are excluded rather than labelled.
+
+\textbf{Calibration.} The best of 15 Traffic Manager settings brings CARLA's car-following only slightly closer
+to the real traffic, because the driving model keeps speeds near the speed limit and headways long, in line with the
+limits of parameter calibration reported for traffic microsimulators~\cite{hickert2026illusion}. Regenerating
+normal clips with this setting barely changes their car-following, and training with them leaves transfer
+unchanged (E7); more realistic CARLA traffic may need data-driven agents rather than tuned
+parameters~\cite{richardson2025waves,montali2023wosac}.
+
+\textbf{Limitations.} We use one model family (a causal GRU on tracked boxes and optical flow), one simulator,
+hand-designed scenario families, five seeds and one held-out town; end-to-end video models see the CARLA-to-real
+appearance gap directly and may transfer differently. The real traffic reference is small: ten two-minute
+roadside sequences around accidents. The sensor-fusion gains are an in-simulation upper bound (noise-free
+sensors, features close to the label definition) and say nothing about real radar or LiDAR, which no public crash
+benchmark records.
+
+\section{Conclusion}
+MetriCrash generates CARLA crashes, near-misses and normal driving with labels measured in simulation; a
+controlled study with it shows that the value of simulated crashes depends on the target benchmark. CARLA-only
+training matches 10\,\% of the real data on Nexar but fails on CCD; adding CARLA helps on Nexar when real data
+are scarce while lowering CCD AP. The CCD failure coincides with simple proximity cues reversing from CARLA and
+Nexar to CCD. Synthetic crash data are therefore best judged on several benchmarks whose construction is
+understood, with source-grouped splits and paired tests.

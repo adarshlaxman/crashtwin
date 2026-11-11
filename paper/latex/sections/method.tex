@@ -1,0 +1,166 @@
+\section{Problem Formulation}
+\label{sec:problem}
+A video has frames $t=0,\dots,T-1$ at $10$\,Hz ($\Delta=0.1$\,s), a label $y\in\{0,1\}$ (1: crash or
+near-miss) and, for positives, an event time $t_e$. The time to the event is
+$\tau_t=(t_e-t)\,\Delta$ ($\tau_t=+\infty$ for negatives). A causal model maps observations up to frame
+$t$ to a crash probability $p_t\in[0,1]$; an alarm is raised at the first frame with $p_t\ge\eta$. The
+goal is a high detection rate with early alarms (large $\tau$ at the alarm) and few false alarms on
+normal driving.
+
+\section{MetriCrash}
+\label{sec:method}
+
+\subsection{Scenario generator}
+MetriCrash runs CARLA~0.9.15~\cite{dosovitskiy2017carla} synchronously at $\Delta=0.1$\,s with $0.01$\,s
+physics sub-steps. Thirteen scenario families cover five crash types (rear-end, cut-in, junction,
+pedestrian/cyclist crossing, single vehicle into a pole), four near-miss counterparts (the same
+conflicts with a seeded ego emergency brake) and four normal-driving types (car following, junction
+approach, lane change, pedestrian/cyclist nearby). Each family expands into \emph{slots}: slot $k$
+of family $f$ uses town $\mathcal{T}_f[k \bmod |\mathcal{T}_f|]$, weather/light
+$\mathcal{W}[(k+i_f)\bmod 8]$ and traffic density $\mathcal{D}[(k+i_f)\bmod 3]$, with $i_f$ the
+position of $f$ in the run's family list (each slot's conditions are stored with the run), and
+attempt $a$ is seeded by
+\begin{equation}
+  s(\text{slot},a)=\mathrm{SHA256}(v\,\|\,\text{slot}\,\|\,a)\bmod 2^{31},
+\end{equation}
+with $v$ the scenario-matrix version, so every attempt's configuration (conditions and scenario
+parameters) is reproducible; re-simulation need not give an identical clip.
+Actors are placed before the clip starts (no pop-in), and most triggers are closed-loop: arrival-time
+matching at junctions and for crossing pedestrians/cyclists, gap-triggered cut-ins, and an ego
+emergency brake armed on the predicted time to collision. Only rear-end lead vehicles brake at a
+seeded time, whatever the gap.
+Clips last 10\,s, with the event at frame 60--90 after a warm-up of at least 3\,s. Seven
+frame-synchronised sensor streams are captured (RGB $1280\times720$, depth, 32-channel LiDAR, radar,
+IMU, GNSS, instance segmentation); the first six are stored with the collision sensor and the
+ground-truth state of all actors within 50\,m, while the instance images serve only to derive each
+actor's 2D box.
+
+\subsection{Measured outcome labels}
+\label{sec:labels}
+The label is computed from the simulation and kept even when it differs from the scenario's intent.
+Let $B_e(t),B_j(t)\subset\R^2$
+be the oriented ground-plane footprints of the ego vehicle and actor $j$, and $v_e(t),v_j(t)$ their
+velocities. The footprint gap is
+\begin{equation}
+  g_j(t)=\min_{p\in B_e(t),\,q\in B_j(t)}\lVert p-q\rVert_2 ,
+\end{equation}
+and the constant-velocity footprint-overlap time to collision is
+\begin{multline}
+  \TTC_j(t)=\min\bigl\{u\in\mathcal{U}:\\
+  B_e(t)\cap\bigl(B_j(t)+u\,(v_j(t)-v_e(t))\bigr)\neq\emptyset\bigr\},
+  \label{eq:ttc}
+\end{multline}
+with $\mathcal{U}=\{0.05,0.10,\dots,5\}$\,s, $\TTC_j=0$ for overlapping footprints and $+\infty$ when the
+set is empty. Both are computed for every recorded actor, $\TTC_j(t)$ only while
+$g_j(t)\le40$\,m ($+\infty$ otherwise). Overlap is tested with the separating-axis theorem~\cite{gottschalk1996obbtree}. Unlike the
+classic gap/closing-speed TTC~\cite{hayward1972nearmiss}, (\ref{eq:ttc}) is infinite for oncoming or
+passing traffic in other lanes. Over the evaluation window $W=\{t: t\Delta\ge0.5\,\mathrm{s}\}$ let
+$g_j^\ast=\min_{t\in W}g_j(t)$ and $\TTC_j^\ast=\min_{t\in W}\TTC_j(t)$, let $C$ be the clip's ego
+collision events, and let
+$N=\{j:\ g_j^\ast\le1.5\,\mathrm{m}\ \wedge\ \TTC_j^\ast\le1.5\,\mathrm{s}\}$. The outcome is
+\begin{equation}
+  o=\begin{cases}
+    \text{crash} & C\neq\emptyset,\\
+    \text{near-miss} & C=\emptyset,\ N\neq\emptyset,\\
+    \text{normal} & C=\emptyset,\ \min_j \TTC_j^\ast>3\,\mathrm{s},\\
+    \text{invalid} & \text{otherwise}.
+  \end{cases}
+  \label{eq:outcome}
+\end{equation}
+A near-miss requires the \emph{same} actor to be both close and on a collision course.
+Invalid (borderline) clips are kept on disk but never used. An automatic validator also grades every
+clip with 23 FAIL- or WARN-level checks (files and frame timing, stream synchronisation, sensor sanity,
+physical plausibility, labels, provenance), 17--20 of which apply depending on its outcome; a clip is
+\emph{usable} when no check fails and $o$ is valid.
+
+\subsection{Splits}
+Clips are split by slot, never by frame. With $u=\mathrm{SHA256}(\text{seed}_0\,\|\,\text{slot})_{[0:8]}/(2^{32}-1)$,
+a slot goes to training if $u<0.70$, validation if $u<0.85$ and the familiar-town test set otherwise;
+all Town05 slots form a held-out test set never used for training or model selection.
+
+\subsection{Camera features shared by CARLA and real video}
+\label{sec:features}
+To keep simulator ground truth away from real-video models, every video passes through the same
+frozen detector and tracker at 10\,Hz (YOLO11s~\cite{jocher2024yolo11} trained on COCO and
+ByteTrack~\cite{zhang2022bytetrack}), and the model sees object boxes and optical flow rather than
+pixels, inputs chosen for their smaller simulation-to-real gap as in~\cite{schoonbeek2022risk}. For a track
+with box $(x_1,y_1,x_2,y_2)$ divided by the image width and height (not clipped to the image), let $w,h$ be
+its width and height, $a=wh$, $c_x=(x_1+x_2)/2$ and
+$s=\sqrt{a}$. Its scale-expansion rate over a nominal 0.2-s baseline and the image-based TTC are
+\begin{gather}
+  \varepsilon_t=\frac{\ln s_t-\ln s_{t-2}}{t_t-t_{t-2}},\\
+  \TTC^{\mathrm{img}}_t=\begin{cases}1/\varepsilon_t & \varepsilon_t>0.05\,\mathrm{s}^{-1},\\ 10\,\mathrm{s} & \text{otherwise}\end{cases}
+\end{gather}
+(clipped to $[0,10]$\,s), since $\TTC\approx s/\dot s$ for an approaching object of fixed size. Here
+$t-2$ denotes the track's second-previous detection and $t_t$ a detection's time stamp, so missed
+detections lengthen the baseline; $\varepsilon_t=0$ at a track's first detection.
+Tracks are ranked by a risk score favouring large, central, low (near) objects,
+\begin{equation}
+  r=a\cdot e^{-3|c_x-0.5|}\cdot y_2 ,
+\end{equation}
+and the top $K=5$ tracks per frame contribute 16 numbers each: presence, $c_x$, $y_2$, $w$, $h$, $a$,
+$10\,\Delta a$, $\mathrm{clip}(\varepsilon,\pm5)$, $\TTC^{\mathrm{img}}/10$, a one-hot class (person,
+bicycle, car, motorcycle, bus, truck) and the normalised track age. Three global numbers follow: the
+frame's track count $n$ (as $\min(n,20)/20$), an ego-motion proxy (median Farneb\"ack
+optical-flow magnitude~\cite{farneback2003} in the lower-centre region) and the largest
+$\mathrm{clip}(\varepsilon,\pm5)$ among the $K$ selected tracks, giving $F=5\cdot16+3=83$ features per
+frame. For the sensor-fusion study only (CARLA), eight sensor features are appended: radar minimum
+range, closing speed and TTC, LiDAR and depth free distance ahead, ego speed, longitudinal acceleration
+and yaw rate, divided by 100\,m, 30\,m/s, 10\,s, 99\,m, 99\,m, 30\,m/s, 20\,m/s$^2$ and 2\,rad/s (all but
+radar range and ego speed are also clipped).
+
+\subsection{Anticipation model and loss}
+Features are standardised with the \emph{training}-frame mean and standard deviation,
+$\tilde x_t=(x_t-\mu)\oslash\sigma$. A two-layer GRU~\cite{cho2014gru} with 128 hidden units processes them
+causally:
+\begin{gather}
+  e_t=\mathrm{drop}\bigl(\mathrm{ReLU}(W_{\mathrm{in}}\tilde x_t+b_{\mathrm{in}})\bigr),\\
+  h_t=\mathrm{GRU}(e_t,h_{t-1}),\qquad p_t=\sigma(w^\top h_t+b).
+\end{gather}
+Training uses an exponentially weighted binary cross-entropy that rewards confident predictions near
+the event and excludes post-event frames. With $z_{i,t}$ the logit, $m_{i,t}$ the padding mask
+and $\lambda=2$\,s,
+\begin{gather}
+  \mathcal{L}=\frac{1}{|\Omega|}\sum_{(i,t)\in\Omega}\omega_{i,t}\,\ell_{\mathrm{BCE}}(z_{i,t},y_i),\\
+  \Omega=\{(i,t): m_{i,t}=1\wedge(y_i=0\vee\tau_{i,t}>0)\},\nonumber\\
+  \omega_{i,t}=\begin{cases}e^{-\tau_{i,t}/\lambda} & y_i=1,\\ 1 & y_i=0.\end{cases}\nonumber
+\end{gather}
+We use AdamW~\cite{loshchilov2019adamw} (learning rate $10^{-3}$, weight decay $10^{-4}$), batches of 64,
+gradient-norm clipping at 1, at most 40 epochs and early stopping (patience 8) on validation AP, keeping
+the best checkpoint.
+
+\subsection{Matched real-data fractions}
+To compare CARLA and real data fairly, real training sets are \emph{nested} subsets: for a fraction
+$f$ and seed $r$, $\mathcal{S}_f(r)$ takes from each real dataset $d$ (CCD, Nexar) the first $\lfloor fN_d\rceil$
+of its $N_d$ training videos ordered by $\mathrm{SHA256}(r\,\|\,\text{clip id})$, so
+$\mathcal{S}_{0.1}\subset\mathcal{S}_{0.25}\subset\mathcal{S}_{0.5}\subset\mathcal{S}_1$ and both datasets keep their share.
+Across CARLA-only, real-only and CARLA + real training the model, inputs, loss, schedule and test sets are
+identical; the latter two also share the real validation set, which sets early stopping and the operating
+threshold, so at the same $f$ they differ only in training data. CARLA-only training is selected on CARLA
+validation clips.
+
+\subsection{Calibrating the simulated traffic}
+\label{sec:calibration}
+CARLA's Traffic Manager has two global parameters that shape car-following: the speed difference
+$s$ (\% below each road's limit; negative means faster) and the following distance $d$. For each setting
+$\theta=(s,d)$, 150 vehicles settle on the highway town (40\,s) and are sampled at 1\,Hz
+for 90\,s. Same-lane leader--follower pairs (leader ahead within 80\,m, lateral offset below 1.8\,m,
+heading difference below $20^\circ$) on highway lanes give the distributions $P^\theta_k$ of the
+follower's speed $v$, footprint gap $g$ to its leader and time headway $h=g/v$ (for $v>1$\,m/s),
+computed exactly as for the real highway recordings of Accid3nD~\cite{zimmer2025accid3nd}. The setting is
+chosen by a plain grid search with a distribution-level objective of the kind used to calibrate traffic
+microsimulators~\cite{schrader2024sumo,hickert2026illusion},
+\begin{equation}
+  \theta^\ast=\argmin_{\theta\in\Theta}\ \frac{1}{R}\sum_{r=1}^{R}\ \sum_{k\in\{v,g,h\}}
+  \frac{W_1\bigl(P^{\mathrm{real}}_k,P^{\theta,r}_k\bigr)}{\mathrm{IQR}\bigl(P^{\mathrm{real}}_k\bigr)},
+  \label{eq:calib}
+\end{equation}
+where $W_1(P,Q)=\int|F_P(x)-F_Q(x)|\,dx$ is the Wasserstein-1 distance~\cite{villani2009ot}, the
+interquartile range makes the three units comparable, $\Theta=\{30,15,0,-15,-30\}\%\times\{1,2.5,5\}$\,m and
+$R=2$ repeats. Of the first 400 normal-driving slots (150 car following, 150 lane change, 50 junction approach, 50
+pedestrian/cyclist nearby), the \nEsevenSlotsRegen{} that were normal in the full run are regenerated
+once with $\theta^\ast$ under the \emph{same} slot identifiers, seeds, towns, weather, light,
+density and split. Slots normal in both runs form matched pairs whose clips differ in the
+Traffic Manager setting, which applies to every vehicle it drives, including the ego car in car
+following, junction approach and lane change (whose leader gap becomes $d^\ast$ instead of a draw from
+$\mathcal{U}(3,6)$\,m).
