@@ -71,7 +71,7 @@ def fig_transfer():
     chance = ccd[ccd.split_grouped == "test"].label.mean()
     panels = (("nexar_test_public:mAP", "Nexar public: mAP"), ("nexar_test_private:mAP", "Nexar private: mAP"),
               ("ccd_test_grouped:AP", "CCD grouped: AP"))
-    fig, axes = plt.subplots(1, 3, figsize=(WIDE, 1.95))
+    fig, axes = plt.subplots(1, 3, figsize=(WIDE, 1.75))
     for ax, (col, ylabel) in zip(axes, panels):
         x = np.array(FRACS, float)
         for prefix, color, label in (("E2_real", C_REAL, "Real only"), ("E3_sim+real", C_MIX, "CARLA + real")):

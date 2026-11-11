@@ -16,15 +16,16 @@ physics sub-steps. Thirteen scenario families cover five crash types (rear-end, 
 pedestrian/cyclist crossing, single vehicle into a pole), four near-miss counterparts (the same
 conflicts with a seeded ego emergency brake) and four normal-driving types (car following, junction
 approach, lane change, pedestrian/cyclist nearby). Each family expands into \emph{slots}: slot $k$
-of family $f$ uses town $\mathcal{T}_f[k \bmod |\mathcal{T}_f|]$, weather/light
+of family $f$ uses town ${\mathcal{T}_f[k \bmod |\mathcal{T}_f|]}$, weather/light
 $\mathcal{W}[(k+i_f)\bmod 8]$ and traffic density $\mathcal{D}[(k+i_f)\bmod 3]$, with $i_f$ the
 position of $f$ in the run's family list (each slot's conditions are stored with the run), and
 attempt $a$ is seeded by
 \begin{equation}
   s(\text{slot},a)=\mathrm{SHA256}(v\,\|\,\text{slot}\,\|\,a)\bmod 2^{31},
 \end{equation}
-with $v$ the scenario-matrix version, so every attempt's configuration (conditions and scenario
-parameters) is reproducible; re-simulation need not give an identical clip.
+with $v$ the scenario-matrix version. The scenario set-up is drawn first; CARLA then places background
+pedestrians at random, which can shift later draws (e.g.\ the event frame), so re-simulation need not give
+an identical clip.
 Actors are placed before the clip starts (no pop-in), and most triggers are closed-loop: arrival-time
 matching at junctions and for crossing pedestrians/cyclists, gap-triggered cut-ins, and an ego
 emergency brake armed on the predicted time to collision. Only rear-end lead vehicles brake at a
@@ -57,7 +58,7 @@ classic gap/closing-speed TTC~\cite{hayward1972nearmiss}, (\ref{eq:ttc}) is infi
 passing traffic in other lanes. Over the evaluation window $W=\{t: t\Delta\ge0.5\,\mathrm{s}\}$ let
 $g_j^\ast=\min_{t\in W}g_j(t)$ and $\TTC_j^\ast=\min_{t\in W}\TTC_j(t)$, let $C$ be the clip's ego
 collision events, and let
-$N=\{j:\ g_j^\ast\le1.5\,\mathrm{m}\ \wedge\ \TTC_j^\ast\le1.5\,\mathrm{s}\}$. The outcome is
+$N={\{j:\ g_j^\ast\le1.5\,\mathrm{m}\ \wedge\ \TTC_j^\ast\le1.5\,\mathrm{s}\}}$. The outcome is
 \begin{equation}
   o=\begin{cases}
     \text{crash} & C\neq\emptyset,\\
@@ -74,16 +75,17 @@ physical plausibility, labels, provenance), 17--20 of which apply depending on i
 \emph{usable} when no check fails and $o$ is valid.
 
 \subsection{Splits}
-Clips are split by slot, never by frame. With $u=\mathrm{SHA256}(\text{seed}_0\,\|\,\text{slot})_{[0:8]}/(2^{32}-1)$,
-a slot goes to training if $u<0.70$, validation if $u<0.85$ and the familiar-town test set otherwise;
-all Town05 slots form a held-out test set never used for training or model selection.
+Clips are split by slot, never by frame: a slot goes to training if $u<0.70$, validation if $u<0.85$
+and the familiar-town test set otherwise, with $u$ the first 32 bits of
+$\mathrm{SHA256}(\text{seed}_0\,\|\,\text{slot})$ divided by $2^{32}-1$; all Town05 slots form a held-out
+test set never used for training or model selection.
 
 \subsection{Camera features shared by CARLA and real video}
 \label{sec:features}
 To keep simulator ground truth away from real-video models, every video passes through the same
 frozen detector and tracker at 10\,Hz (YOLO11s~\cite{jocher2024yolo11} trained on COCO and
 ByteTrack~\cite{zhang2022bytetrack}), and the model sees object boxes and optical flow rather than
-pixels, inputs chosen for their smaller simulation-to-real gap as in~\cite{schoonbeek2022risk}. For a track
+pixels, inputs chosen for their smaller sim-to-real gap as in~\cite{schoonbeek2022risk}. For a track
 with box $(x_1,y_1,x_2,y_2)$ divided by the image width and height (not clipped to the image), let $w,h$ be
 its width and height, $a=wh$, $c_x=(x_1+x_2)/2$ and
 $s=\sqrt{a}$. Its scale-expansion rate over a nominal 0.2-s baseline and the image-based TTC are
@@ -93,7 +95,8 @@ $s=\sqrt{a}$. Its scale-expansion rate over a nominal 0.2-s baseline and the ima
 \end{gather}
 (clipped to $[0,10]$\,s), since $\TTC\approx s/\dot s$ for an approaching object of fixed size. Here
 $t-2$ denotes the track's second-previous detection and $t_t$ a detection's time stamp, so missed
-detections lengthen the baseline; $\varepsilon_t=0$ at a track's first detection.
+detections lengthen the baseline; $\varepsilon_t=0$ at a track's first detection, and at its second,
+$t-2$ is the first.
 Tracks are ranked by a risk score favouring large, central, low (near) objects,
 \begin{equation}
   r=a\cdot e^{-3|c_x-0.5|}\cdot y_2 ,
@@ -104,10 +107,11 @@ bicycle, car, motorcycle, bus, truck) and the normalised track age. Three global
 frame's track count $n$ (as $\min(n,20)/20$), an ego-motion proxy (median Farneb\"ack
 optical-flow magnitude~\cite{farneback2003} in the lower-centre region) and the largest
 $\mathrm{clip}(\varepsilon,\pm5)$ among the $K$ selected tracks, giving $F=5\cdot16+3=83$ features per
-frame. For the sensor-fusion study only (CARLA), eight sensor features are appended: radar minimum
-range, closing speed and TTC, LiDAR and depth free distance ahead, ego speed, longitudinal acceleration
-and yaw rate, divided by 100\,m, 30\,m/s, 10\,s, 99\,m, 99\,m, 30\,m/s, 20\,m/s$^2$ and 2\,rad/s (all but
-radar range and ego speed are also clipped).
+frame. For the sensor-fusion study only (CARLA), sensor features are appended: radar minimum range,
+closing speed and TTC (+\,radar), the LiDAR or depth free distance ahead (+\,LiDAR, +\,depth), or these
+five plus ego speed, longitudinal acceleration and yaw rate (+\,all, eight features), divided by 100\,m,
+30\,m/s, 10\,s, 99\,m, 99\,m, 30\,m/s, 20\,m/s$^2$ and 2\,rad/s (all but radar range and ego speed are
+also clipped).
 
 \subsection{Anticipation model and loss}
 Features are standardised with the \emph{training}-frame mean and standard deviation,
@@ -147,20 +151,21 @@ $\theta=(s,d)$, 150 vehicles settle on the highway town (40\,s) and are sampled 
 for 90\,s. Same-lane leader--follower pairs (leader ahead within 80\,m, lateral offset below 1.8\,m,
 heading difference below $20^\circ$) on highway lanes give the distributions $P^\theta_k$ of the
 follower's speed $v$, footprint gap $g$ to its leader and time headway $h=g/v$ (for $v>1$\,m/s),
-computed exactly as for the real highway recordings of Accid3nD~\cite{zimmer2025accid3nd}. The setting is
-chosen by a plain grid search with a distribution-level objective of the kind used to calibrate traffic
-microsimulators~\cite{schrader2024sumo,hickert2026illusion},
+computed exactly as for the real highway recordings of Accid3nD~\cite{zimmer2025accid3nd}. The setting
+$\theta^\ast=\argmin_{\theta\in\Theta}J(\theta)$ is chosen by a plain grid search with a distribution-level
+objective of the kind used to calibrate traffic microsimulators~\cite{schrader2024sumo,hickert2026illusion},
 \begin{equation}
-  \theta^\ast=\argmin_{\theta\in\Theta}\ \frac{1}{R}\sum_{r=1}^{R}\ \sum_{k\in\{v,g,h\}}
+  J(\theta)=\frac{1}{R}\sum_{r=1}^{R}\ \sum_{k\in\{v,g,h\}}
   \frac{W_1\bigl(P^{\mathrm{real}}_k,P^{\theta,r}_k\bigr)}{\mathrm{IQR}\bigl(P^{\mathrm{real}}_k\bigr)},
   \label{eq:calib}
 \end{equation}
-where $W_1(P,Q)=\int|F_P(x)-F_Q(x)|\,dx$ is the Wasserstein-1 distance~\cite{villani2009ot}, the
+where $W_1(P,Q)=\int|F_P(x)-F_Q(x)|\,dx$ is the Wasserstein\nobreakdash-1 distance, the
 interquartile range makes the three units comparable, $\Theta=\{30,15,0,-15,-30\}\%\times\{1,2.5,5\}$\,m and
 $R=2$ repeats. Of the first 400 normal-driving slots (150 car following, 150 lane change, 50 junction approach, 50
 pedestrian/cyclist nearby), the \nEsevenSlotsRegen{} that were normal in the full run are regenerated
 once with $\theta^\ast$ under the \emph{same} slot identifiers, seeds, towns, weather, light,
-density and split. Slots normal in both runs form matched pairs whose clips differ in the
-Traffic Manager setting, which applies to every vehicle it drives, including the ego car in car
-following, junction approach and lane change (whose leader gap becomes $d^\ast$ instead of a draw from
-$\mathcal{U}(3,6)$\,m).
+density and split, and once more with the default setting to measure re-simulation variability; slots
+normal and usable in all three runs form matched sets. The calibrated setting applies to every vehicle
+the Traffic Manager drives, including the ego car in car following, junction approach and lane change
+(leader gap $d^\ast$, not a draw from $\mathcal{U}(3,6)$\,m), yet in over half of the matched slots all
+recorded trajectories equal the default re-run's.

@@ -1,17 +1,17 @@
-\begin{table*}[t]
+\begin{table}[t]
 \centering
-\caption{Effect of adding CARLA to real data, $\Delta=$ AP(E3) $-$ AP(E2): seed-averaged video-level AP, 95\,\% paired-bootstrap CI; $^\ast$ significant after Holm correction ($p<0.05$).}
+\caption{Adding CARLA to real data: $\Delta=$ AP(E3) $-$ AP(E2), seed-averaged video-level AP; $^\ast$ Holm-adjusted $p<0.05$ (12 comparisons).}
 \label{tab:effect}
 \setlength{\tabcolsep}{3pt}
 \footnotesize
 \begin{tabular}{lccc}
 \toprule
-Real data & Nexar public & Nexar private & CCD grouped \\
+Real & Nexar public & Nexar private & CCD \\
 \midrule
-10\,\% & \ensuremath{+0.017} [\ensuremath{-0.01}, \ensuremath{+0.05}] & \ensuremath{+0.056}$^\ast$ [\ensuremath{+0.02}, \ensuremath{+0.09}] & \ensuremath{-0.142}$^\ast$ [\ensuremath{-0.18}, \ensuremath{-0.10}] \\
-25\,\% & \ensuremath{-0.006} [\ensuremath{-0.03}, \ensuremath{+0.02}] & \ensuremath{+0.022} [\ensuremath{-0.01}, \ensuremath{+0.05}] & \ensuremath{-0.134}$^\ast$ [\ensuremath{-0.18}, \ensuremath{-0.09}] \\
-50\,\% & \ensuremath{+0.006} [\ensuremath{-0.02}, \ensuremath{+0.03}] & \ensuremath{+0.030} [\ensuremath{+0.00}, \ensuremath{+0.06}] & \ensuremath{-0.083}$^\ast$ [\ensuremath{-0.11}, \ensuremath{-0.05}] \\
-100\,\% & \ensuremath{+0.015} [\ensuremath{-0.01}, \ensuremath{+0.04}] & \ensuremath{-0.004} [\ensuremath{-0.03}, \ensuremath{+0.02}] & \ensuremath{-0.035}$^\ast$ [\ensuremath{-0.05}, \ensuremath{-0.02}] \\
+10\,\% & \ensuremath{+0.017} & \ensuremath{+0.056}$^\ast$ & \ensuremath{-0.142}$^\ast$ \\
+25\,\% & \ensuremath{-0.006} & \ensuremath{+0.022} & \ensuremath{-0.134}$^\ast$ \\
+50\,\% & \ensuremath{+0.006} & \ensuremath{+0.030} & \ensuremath{-0.083}$^\ast$ \\
+100\,\% & \ensuremath{+0.015} & \ensuremath{-0.004} & \ensuremath{-0.035}$^\ast$ \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}

@@ -13,12 +13,12 @@ discarded them.
 
 \textbf{CCD}~\cite{bao2020ustring}: 1,500 crash and 3,000 normal dashcam clips of 5\,s at 10\,fps. Crash
 clips carry their source-video id; normal clips do not, but consecutive triples come from one video
-(brightness correlates at 0.95 within triples and 0.02 across, and frames continue). The official split
+(brightness correlates at 0.95 within triples and 0.02 across). The official split
 shares \nCCDCrashSourcesShared{} of the \nCCDCrashSources{} crash sources and \nCCDNormalSourcesShared{} of the
 \nCCDNormalSources{} normal sources between training and test, so we use a source-grouped split
 (80/10/10 per class, fixed seed), as done for DoTA and DADA-2000~\cite{vipulananthan2025stagnet,vipulananthan2026vagnet};
 its test set has \nCCDTest{} videos (\CCDPosRate\,\% crashes, \nCCDEgo{} involving the dashcam car and
-\nCCDOther{} between other vehicles). The two classes were also recorded differently, so recent work
+\nCCDOther{} not involving it). The two classes were also recorded differently, so recent work
 leaves CCD out~\cite{vipulananthan2025stagnet,vipulananthan2026vagnet}: on our test split, median 5-s clip sizes
 are \CCDQualMbCrash\,MB for crashes and \CCDQualMbNormal\,MB for normal clips, which are darker (median grey
 level \CCDQualGreyNormal{} of 255, against \CCDQualGreyCrash{}). File size alone separates the classes with
@@ -53,8 +53,8 @@ the public and private partitions.
 before the event on at least 80\,\% of \emph{validation} positives, we report the mean warning time
 $(t_e-t_{\mathrm{first}})\Delta$ over warned test positives and false alarms per minute of negative video,
 counting alarm onsets (rising edges of $p_t\ge\eta^\ast$).
-\item \textbf{AUROC} $=\Pr(\hat p^{+}>\hat p^{-})+\tfrac12\Pr(\hat p^{+}=\hat p^{-})$ is used where test subsets differ
-in prevalence (the CCD crash-type analysis), as it is prevalence-independent (chance is 0.5).
+\item \textbf{AUROC} $=\Pr(\hat p^{+}>\hat p^{-})+\tfrac12\Pr(\hat p^{+}=\hat p^{-})$ is used for single cues and where test subsets differ
+in prevalence (crash types): it is prevalence-independent (chance 0.5).
 \end{itemize}
 
 \subsection{Statistics}
@@ -68,10 +68,12 @@ the corresponding table entries. Its 95\,\% confidence interval and two-sided $p
 paired, class-stratified bootstrap resamples $V'$ of the test videos~\cite{efron1993bootstrap}, the same
 $V'$ for $A$ and $B$:
 \begin{equation}
-  p=\min\Bigl(1,\ 2\min\bigl(\Pr{}^\ast(\Delta^\ast\le0),\ \Pr{}^\ast(\Delta^\ast\ge0)\bigr)\Bigr).
+  p=\min\Bigl(1,\ 2\min\bigl(\Pr\nolimits^\ast(\Delta^\ast\le0),\ \Pr\nolimits^\ast(\Delta^\ast\ge0)\bigr)\Bigr).
 \end{equation}
-$p$-values are Holm-adjusted~\cite{holm1979} within each family of comparisons. Traffic-kinematics
-distributions are compared with the two-sample Kolmogorov--Smirnov statistic and $W_1$.
+$p$-values are Holm-adjusted~\cite{holm1979} within each family of comparisons. Crash-type comparisons use
+seed-averaged AUROC instead of AP, resampling ego crashes, other-vehicle crashes and normal clips
+separately, in a family of 12 tests (ego, other-vehicle and their difference at four real-data fractions).
+Traffic kinematics are compared by medians and by $J$ of~(\ref{eq:calib}).
 
 \subsection{Experiments}
 \begin{itemize}
@@ -79,10 +81,10 @@ distributions are compared with the two-sample Kolmogorov--Smirnov statistic and
 \item \textbf{E2} real only (CCD + Nexar) at $f\in\{10,25,50,100\}\,\%$.
 \item \textbf{E3} CARLA + real at the same nested fractions.
 \item \textbf{E4} camera features + radar / LiDAR / depth / all sensor features, trained and tested in CARLA.
-\item \textbf{E5} simulator fidelity: CARLA vs.\ Accid3nD car-following kinematics.
+\item \textbf{E5} simulator fidelity: car-following kinematics in CARLA vs.\ Accid3nD.
 \item \textbf{E6} robustness by condition (light, weather, scene).
+\item \textbf{E7} traffic calibration: E1 and E3 at 10\,\% trained with identical positives and matched normal
+clips from default, calibrated or re-simulated default traffic (\S\ref{sec:calibration}).
 \item \textbf{E8} cue removal: E1 and E2 at 100\,\% trained without proximity features
 (\S\ref{sec:results}).
-\item \textbf{E7} traffic calibration: E1 and E3 at 10\,\% trained with identical positives and matched normal
-clips from default or calibrated traffic (\S\ref{sec:calibration}).
 \end{itemize}

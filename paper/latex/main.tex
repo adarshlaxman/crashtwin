@@ -1,5 +1,5 @@
 \documentclass[conference]{IEEEtran}
-% MetriCrash paper (code folder: crashtwin/). Numbers come from outputs/results_final via ../build_paper.py (numbers.tex, tables/*.tex).
+% MetriCrash paper (code folder: crashtwin/). Numbers come from outputs/results_final2 via ../build_paper.py run with CRASHTWIN_RESULTS=results_final2 (numbers.tex, tables/*.tex); the Accid3nD reference is outputs/results/e5_accid3nd_traffic.csv, the file the calibration used.
 \usepackage{amsmath,amssymb}
 \usepackage{iftex}
 \ifXeTeX                          % local build (Tectonic/XeTeX): Times-style fonts; pdfLaTeX/Overleaf keeps IEEEtran's Times
@@ -15,6 +15,7 @@
 \usepackage{xcolor}
 \graphicspath{{figures/}}
 \input{numbers.tex}
+\hyphenation{MetriCrash DeepAccident ByteTrack}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\ind}{\mathbb{1}}
 \newcommand{\TTC}{\mathrm{TTC}}

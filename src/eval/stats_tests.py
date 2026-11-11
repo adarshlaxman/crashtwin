@@ -11,6 +11,7 @@ videos (stratified by class, the same V' for A and B):
     p = min(1, 2 min(P*(Delta* <= 0), P*(Delta* >= 0))).
 p-values are Holm-adjusted within each family of comparisons (E3 vs E2, E4 vs camera, E7).
 Writes outputs/<CRASHTWIN_RESULTS>/stats_tests.csv and .md."""
+import hashlib
 import os
 import sys
 from pathlib import Path
@@ -78,6 +79,12 @@ def mean_ap(y, S, idx):
     return float(np.mean([average_precision_score(y[idx], S[idx, j]) for j in range(S.shape[1])]))
 
 
+def comparison_rng(*key):
+    """Own bootstrap stream per comparison (seeded by its names), so adding or removing other comparisons
+    never changes a result (2026-11-11: one shared generator made p-values depend on the families run)."""
+    return np.random.default_rng(int(hashlib.sha256("|".join(map(str, key)).encode()).hexdigest()[:8], 16))
+
+
 def compare(a, b, test, rng):
     cache = TEST_CACHE[test] or SIM_CACHE
     ia, A = config_matrix(a, test, cache)
@@ -115,7 +122,6 @@ def holm(ps):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    rng = np.random.default_rng(20261111)
     real_tests = ["nexar_test_public", "nexar_test_private", "ccd_test_grouped"]
     families = {
         "E3 vs E2 (adding CARLA to real data)": [(f"E3_sim+real{f}", f"E2_real{f}", t) for f in (10, 25, 50, 100) for t in real_tests],
@@ -133,7 +139,7 @@ def main():
     }
     rows = []
     for fam, comps in families.items():
-        res = [r for r in (compare(a, b, t, rng) for a, b, t in comps) if r]
+        res = [r for r in (compare(a, b, t, comparison_rng(a, b, t)) for a, b, t in comps) if r]
         if not res:
             continue
         for r, padj in zip(res, holm(np.array([r["p"] for r in res]))):

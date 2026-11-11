@@ -58,3 +58,6 @@ paper/latex/*.bbl
 paper/latex/*.blg
 paper/latex/*.out
 paper/latex/*.synctex.gz
+
+# Node packages of the deck builder (docs/deck_src: npm install)
+node_modules/

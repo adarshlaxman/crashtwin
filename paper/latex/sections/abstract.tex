@@ -3,16 +3,18 @@ remains unclear. MetriCrash, our CARLA generator of crashes, near-misses and nor
 (collision sensor, constant-velocity time to collision) rather than scripting them; \SimRelabelPct\,\% of its
 \nSimUsable{} usable clips ended differently from their scenario's intent. With one causal GRU on identical
 frozen-detector track features,
-we compare CARLA-only, real-only and CARLA+real training at nested Nexar and CCD fractions (five seeds,
-Holm-corrected paired bootstrap tests). CARLA-only training matches or exceeds 10\,\% of real data on Nexar
-(mAP \EoneNexPub{} public, \EoneNexPriv{} private) but falls below chance on CCD (AP \EoneCCD). Adding CARLA
-data helps on Nexar only with scarce real data and lowers CCD AP at every fraction. Our analysis points to
-a reversed cue: more and nearer objects mark crashes in CARLA and Nexar but normal clips in CCD
+we compare CARLA-only, real-only and CARLA~+~real training at nested Nexar and CCD fractions (five seeds,
+Holm-corrected paired bootstrap tests). On Nexar, CARLA-only training (mAP \EoneNexPub{} public,
+\EoneNexPriv{} private) matches or exceeds real-only training on 10\,\% real data; on CCD it falls below
+chance (AP \EoneCCD, chance \CCDChance). Adding CARLA data improves Nexar significantly only on the private
+test set at 10\,\% real data and lowers CCD AP at every fraction. Our analysis points to
+reversed cues: more and nearer objects mark crashes in CARLA and Nexar but normal clips in CCD
 (AUROC of these cues as crash scores \CueMinCCD--\CueMaxCCD), so the CARLA-learned proximity prior ranks CCD's normal traffic
 as dangerous. Removing these features lifts CARLA-only CCD AP from \EoneCCD{} to \EeightSimCCD{} but lowers
-Nexar mAP; the loss affects dashcam-car and other-vehicle crashes alike. Calibrating CARLA's Traffic
-Manager to real highway car-following improves fit only slightly, as its driving model, not its settings,
-limits realism; regenerating matched clips with the calibrated setting changes transfer only slightly. Radar, LiDAR and depth features
-raise CARLA held-out-town AP from \EoneSimTfive{} to \EfourAllSimTfive. Finally, CCD's official split
-shares crash and normal source videos between training and test; normal clips come in triples cut from
+Nexar mAP. The CCD loss from adding CARLA is not confined to the other-vehicle crashes MetriCrash
+lacks. Calibrating CARLA's Traffic
+Manager to real highway car-following improves fit only slightly, as its driving model, not the two tuned
+settings, limits realism; training on clips regenerated with it changes transfer about as much as re-simulating them unchanged. Noise-free radar, LiDAR, depth and ego-motion features
+raise CARLA held-out-town AP from \EoneSimTfive{} to \EfourAllSimTfive. CCD's official split
+shares crash and normal source videos between training and test; normal clips come in triples from
 one video.

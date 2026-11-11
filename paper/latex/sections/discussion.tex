@@ -2,16 +2,18 @@
 \label{sec:discussion}
 
 \textbf{When do simulated crashes help?} On Nexar, CARLA-only training is worth at least 10\,\% of the real data,
-and CARLA data help when real data are scarce. This agrees with Kim et~al.'s finding that game crashes can stand
-in for real ones in dashcam collision prediction~\cite{kim2019crash} and qualifies the view that only real data are
-useful~\cite{goldshmidt2025badas}: the gains are real but small and vanish with all real data. On CCD, CARLA data
-hurt at every fraction. Our analysis points to the proximity cues CARLA teaches: more and nearer objects mean
-danger in CARLA and Nexar, but CCD's normal clips are denser than its pre-crash moments, so a CARLA-trained model
-ranks them as dangerous. This reflects benchmark assembly, not real driving, and shows that benchmarks can reward
-cues a physically sensible prior gets wrong. Removing the proximity features (E8) supports this: CARLA-only
-training is no longer below chance on CCD, at a cost on Nexar. The crash type the generator lacks plays a smaller
-role: all models rank other-vehicle crashes lower, but adding CARLA lowers both types, and the difference is not
-significant. Testing this correlational finding would need other-vehicle crash families in the generator.
+and adding CARLA helps when real data are scarce, in line with Kim et~al.'s finding that game crashes can stand in
+for real ones in dashcam collision prediction~\cite{kim2019crash} and qualifying the view that training needs
+genuine traffic~\cite{goldshmidt2025badas}; but the only significant gain (private test set, 10\,\% real data)
+is small and vanishes with all real data. On CCD, CARLA data hurt at every
+fraction; for CARLA-only training, our analysis points to the proximity cues CARLA teaches: more and nearer objects mean danger in
+CARLA and Nexar, but CCD's normal clips show more and nearer ones than its pre-crash moments, so the model
+ranks them as dangerous. Removing these cues (E8) supports this: CARLA-only training is no longer below
+chance on CCD, at a cost on Nexar. The reversal plausibly reflects benchmark assembly, not real driving, and suggests
+that benchmarks can reward cues a physically sensible prior gets wrong. The crash type the generator lacks explains at
+most part of the CCD loss: adding CARLA also lowers AUROC for ego crashes, which it stages; other-vehicle crashes,
+which all models rank lower, drop more, but not significantly after correction. Testing this correlational finding
+would need other-vehicle crash families.
 
 \textbf{Benchmark hygiene.} CCD's official split shares source videos between training and test, for crashes
 and, since normal clips come in triples cut from one video, for normal driving. Its two classes also differ in
@@ -21,28 +23,30 @@ vipulananthan2026vagnet}, read absolute CCD scores with caution and rely on pair
 
 \textbf{Measured labels.} \SimRelabelPct\,\% of the usable clips had an unintended outcome. Generators that keep
 only colliding runs~\cite{chen2026physics} or remove unintended outcomes by hand~\cite{picek2026accident} lose
-these clips or need manual review; measuring outcomes keeps them, with near-misses and normal driving from the
-same scenarios. The near-miss (1.5\,m, 1.5\,s) and normal-driving (3\,s) thresholds are design choices, and
-borderline runs are excluded rather than labelled.
+them or need manual review. The label thresholds (1.5\,m, 1.5\,s, 3\,s) are design choices; borderline runs
+are excluded, not labelled.
 
 \textbf{Calibration.} The best of 15 Traffic Manager settings brings CARLA's car-following only slightly closer
-to the real traffic, because the driving model keeps speeds near the speed limit and headways long, in line with the
+to the real traffic, because the driving model caps speeds at a target tied to the speed limit and keeps headways long, in line with the
 limits of parameter calibration reported for traffic microsimulators~\cite{hickert2026illusion}. Regenerating
-normal clips with this setting barely changes their car-following, and training with them leaves transfer
-unchanged (E7); more realistic CARLA traffic may need data-driven agents rather than tuned
+normal clips with this setting barely changes their car-following, and training with them changes transfer
+about as much as re-simulating the same slots with the default setting (E7). Ablations that regenerate simulator
+data therefore need a re-simulation control, because a bootstrap over test videos does not capture this
+variability; more realistic CARLA traffic may need data-driven agents rather than tuned
 parameters~\cite{richardson2025waves,montali2023wosac}.
 
 \textbf{Limitations.} We use one model family (a causal GRU on tracked boxes and optical flow), one simulator,
 hand-designed scenario families, five seeds and one held-out town; end-to-end video models see the CARLA-to-real
-appearance gap directly and may transfer differently. The real traffic reference is small: ten two-minute
-roadside sequences around accidents. The sensor-fusion gains are an in-simulation upper bound (noise-free
-sensors, features close to the label definition) and say nothing about real radar or LiDAR, which no public crash
-benchmark records.
+appearance gap directly and may transfer differently. We did not test whether near-miss
+positives (in CARLA and Nexar, not CCD) contribute to the benchmark dependence. The real traffic
+reference is small: ten two-minute roadside sequences around accidents. The sensor-fusion gains are an
+in-simulation upper bound (noise-free sensors, features close to the label definition) and say nothing about real
+on-board radar or LiDAR, which no public accident-anticipation benchmark records.
 
 \section{Conclusion}
 MetriCrash generates CARLA crashes, near-misses and normal driving with labels measured in simulation; a
 controlled study with it shows that the value of simulated crashes depends on the target benchmark. CARLA-only
-training matches 10\,\% of the real data on Nexar but fails on CCD; adding CARLA helps on Nexar when real data
-are scarce while lowering CCD AP. The CCD failure coincides with simple proximity cues reversing from CARLA and
-Nexar to CCD. Synthetic crash data are therefore best judged on several benchmarks whose construction is
-understood, with source-grouped splits and paired tests.
+training matches 10\,\% of the real data on Nexar but fails on CCD, where simple proximity cues point the other
+way; removing these cues removes the below-chance failure but lowers Nexar mAP. Calibrating CARLA's traffic changes transfer about as much
+as re-simulating it. Synthetic crash data are therefore best judged on several benchmarks whose construction
+is understood, with source-grouped splits, paired tests and re-simulation controls.

@@ -1,19 +1,18 @@
 \begin{table}[t]
 \centering
-\caption{E8: training without the proximity features (number of tracks; bottom edge, width, height, area and area change of every track), mean $\pm$ s.d.\ over seeds.}
+\caption{E8: training without the proximity features (number of tracks; bottom edge, width, height, area and area change of every track; the presence flags of the five track slots are kept, so up to five tracks can still be counted), mean $\pm$ s.d.\ over seeds.}
 \label{tab:e8}
 \setlength{\tabcolsep}{3pt}
 \footnotesize
-\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
-Training & Nexar pub. & Nexar priv. & CCD & CARLA Town05 \\
+Training & Nexar pub. & Nexar priv. & CCD & Town05 \\
 \midrule
-CARLA only, all features & 0.622\,$\pm$\,0.010 & 0.628\,$\pm$\,0.008 & 0.242\,$\pm$\,0.006 & 0.811\,$\pm$\,0.009 \\
-CARLA only, no proximity & 0.563\,$\pm$\,0.004 & 0.546\,$\pm$\,0.003 & 0.345\,$\pm$\,0.029 & 0.834\,$\pm$\,0.012 \\
+CARLA only & 0.622\,$\pm$\,0.010 & 0.628\,$\pm$\,0.008 & 0.242\,$\pm$\,0.006 & 0.811\,$\pm$\,0.009 \\
+\quad no prox. & 0.563\,$\pm$\,0.004 & 0.546\,$\pm$\,0.003 & 0.345\,$\pm$\,0.029 & 0.834\,$\pm$\,0.012 \\
 \midrule
-Real 100\,\%, all features & 0.700\,$\pm$\,0.013 & 0.700\,$\pm$\,0.008 & 0.884\,$\pm$\,0.010 & -- \\
-Real 100\,\%, no proximity & 0.657\,$\pm$\,0.013 & 0.607\,$\pm$\,0.016 & 0.841\,$\pm$\,0.008 & -- \\
+Real 100\,\% & 0.700\,$\pm$\,0.013 & 0.700\,$\pm$\,0.008 & 0.884\,$\pm$\,0.010 & -- \\
+\quad no prox. & 0.657\,$\pm$\,0.013 & 0.607\,$\pm$\,0.016 & 0.841\,$\pm$\,0.008 & -- \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table}

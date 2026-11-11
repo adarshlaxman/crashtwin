@@ -77,7 +77,10 @@ workshop or arXiv paper (`paper/draft.md`).
   normal clips in CARLA and on Nexar (AUROC 0.62–0.70) but below them on CCD (0.26–0.30); removing them (E8) lifts
   CARLA-only CCD AP by +0.103 and lowers Nexar. Crash types: adding CARLA lowers ego and other-vehicle crashes
   alike (difference not significant). E4: Town05 AP 0.811 → 0.972 with radar+LiDAR+depth (in-sim upper bound).
-  Calibration: best TM setting s = 0 %, d = 1 m, J 1.03 → 0.97 only. E7: see `results_final2/stats_tests.md`.
+  Calibration: best TM setting s = 0 %, d = 1 m, J 1.03 → 0.97 only. E7 with the re-simulation control (E7c):
+  re-running the same slots with unchanged settings moves AP as much as calibration does, so no calibration effect
+  beyond re-simulation variability. Paper: 8 pages (IEEE), deck: `docs/MetriCrash_results_20261111.pptx`
+  (rebuild: `docs/deck_src`, npm install, then make_data.py and node build_deck.js).
 - **Paper:** `paper/latex/main.tex` (IEEE), built by `paper/build_paper.py` (all numbers are macros generated
   from `results_final2`; never type numbers) + `paper/make_figures.py`, compiled with
   `tools\tectonic\tectonic.exe -X compile --keep-logs crashtwin\paper\latex\main.tex`.

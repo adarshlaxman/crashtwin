@@ -63,8 +63,14 @@ def sgn(x, nd=3):
     return f"\\ensuremath{{{x:+.{nd}f}}}"
 
 
-def pmac(p):
-    """Self-contained p for running text: $p<0.001$ or $p=0.036$."""
+BOOT = 2000                                                  # bootstrap resamples (stats_tests, ccd_ego_analysis)
+
+
+def pmac(p, m=1):
+    """Self-contained p for running text. A two-sided bootstrap p cannot be resolved below 2/B, and Holm multiplies
+    it by up to m (the family size), so a p of 0 is printed as its bound p < m*2/B (e.g. $p<0.012$ for 12 tests)."""
+    if p == 0:
+        return f"$p<{m * 2 / BOOT:.3g}$"
     return "$p<0.001$" if p < 0.001 else f"$p={p:.3f}$"
 
 
@@ -158,9 +164,16 @@ def table_main(mean, sd):
         if f != 100:
             rows.append("MID")
     rows = [r for r in rows if r is not None]
+    mixed = [c for f in (10, 25, 50, 100) for c in (f"E2_real{f}", f"E3_sim+real{f}") if c in mean.index]
+    recall = ""                                               # CCD test recall at each row's threshold (means over seeds)
+    if "ccd_test_grouped:recall" in mean.columns and "E1_sim" in mean.index and mixed:
+        rc = 100 * mean["ccd_test_grouped:recall"]
+        recall = (f"; E1's threshold warns on only {rc['E1_sim']:.0f}\\,\\% of CCD crashes (E2, E3: "
+                  f"{rc[mixed].min():.0f}--{rc[mixed].max():.0f}\\,\\%), so its Warn is not comparable")
     write_table("main", "Sim-to-real results (mean $\\pm$ s.d.\\ over seeds). Nexar: official mAP; CCD: AP of the CCD protocol "
-                "on the source-grouped test split; warning time (s) and false alarms per minute (means over seeds) at "
-                "the validation threshold for 80\\,\\% recall (CCD).", "tab:main",
+                "on the source-grouped test split. Warn (s) and FA/min: CCD warning time over warned crashes and false "
+                "alarms per minute (means over seeds) at the threshold for 80\\,\\% recall on the validation set (CARLA "
+                "for E1, CCD + Nexar otherwise)" + recall + ".", "tab:main",
                 ["Training", "Nexar pub.", "Nexar priv.", "CCD", "Warn", "FA/min"], rows, "lccccc", wide=True)
 
 
@@ -171,16 +184,19 @@ def stats():
     st = pd.read_csv(f)
     names = {"nexar_test_public": "NexPub", "nexar_test_private": "NexPriv", "ccd_test_grouped": "CCD",
              "sim_test_t05": "SimTfive", "sim_test_familiar": "SimFam"}
+    fam_size = st.groupby("family").size()
     for r in st.itertuples():
         if r.A in CFG and r.test in names:
             base = "D" + CFG[r.A] + "vs" + CFG[r.B] + names[r.test]
             m(base, sgn(r.delta))
             m(base + "Lo", sgn(r.CI95_low))
             m(base + "Hi", sgn(r.CI95_high))
-            m(base + "P", pmac(r.p_holm))
-    rows = []
+            m(base + "P", pmac(r.p_holm, fam_size[r.family]))
+    rows, fams = [], set()
     for fr in (10, 25, 50, 100):
         sub = st[(st.A == f"E3_sim+real{fr}") & (st.B == f"E2_real{fr}")]
+        if "family" in st.columns:
+            fams |= set(sub.family)
         cells = []
         for t in ("nexar_test_public", "nexar_test_private", "ccd_test_grouped"):
             r = sub[sub.test == t]
@@ -189,19 +205,21 @@ def stats():
                 continue
             r = r.iloc[0]
             star = "$^\\ast$" if r.p_holm < 0.05 else ""
-            cells.append(f"{sgn(r.delta)}{star} [{sgn(r.CI95_low, 2)}, {sgn(r.CI95_high, 2)}]")
+            cells.append(f"{sgn(r.delta)}{star}")    # no CIs: the table then fits the column at 8 pt without \resizebox
         rows.append([f"{fr}\\,\\%"] + cells)
     if rows:
-        write_table("effect", "Effect of adding CARLA to real data, $\\Delta=$ AP(E3) $-$ AP(E2): seed-averaged video-level AP, "
-                    "95\\,\\% paired-bootstrap CI; $^\\ast$ significant after Holm correction ($p<0.05$).", "tab:effect",
-                    ["Real data", "Nexar public", "Nexar private", "CCD grouped"], rows, "lccc", wide=True)
+        n_holm = int(st.family.isin(fams).sum()) if fams else 0           # size of the Holm family behind the stars
+        holm = f" ({n_holm} comparisons)" if n_holm else ""
+        write_table("effect", "Adding CARLA to real data: $\\Delta=$ AP(E3) $-$ AP(E2), seed-averaged video-level AP; "
+                    f"$^\\ast$ Holm-adjusted $p<0.05${holm}.", "tab:effect",
+                    ["Real", "Nexar public", "Nexar private", "CCD"], rows, "lccc")
     return st
 
 
 def table_e4(mean, sd, st):
     rows = []
     for label, cfg in (("camera", "E1_sim"), ("+ radar", "E4_cam+radar"), ("+ LiDAR", "E4_cam+lidar"),
-                       ("+ depth", "E4_cam+depth"), ("+ all", "E4_cam+all")):
+                       ("+ depth", "E4_cam+depth"), ("+ all (with ego)", "E4_cam+all")):   # all 8 sensor features
         if cfg not in mean.index:
             continue
         cells = [pm(mean.loc[cfg, "sim_test_familiar:AP"], sd.loc[cfg, "sim_test_familiar:AP"]),
@@ -249,8 +267,9 @@ def calibration():
         rows += ["MID"] + clips
     write_table("traffic", "Car-following in real highway traffic and in CARLA with the Traffic Manager's default and "
                 "calibrated ($\\theta^\\ast$) settings: the highway probe runs of the calibration and the matched normal "
-                "clips of E7 (all towns, so their $J$ shows the change, not realism). Medians; $J$ as in "
-                "Eq.~(\\ref{eq:calib}), lower is closer to the real traffic.", "tab:traffic",
+                "clips of E7 (all towns, so their $J$ shows the change, not realism). Medians ($\\theta^\\ast$ probe: mean "
+                "over its two repeats; TM default probe: one run, $R=1$); $J$ as in~(\\ref{eq:calib}), lower is "
+                "closer to the real traffic.", "tab:traffic",
                 ["Traffic", "Speed (m/s)", "Gap (m)", "Headway (s)", "$J$"], rows, "lcccc", fit=True)
 
 
@@ -322,16 +341,17 @@ def table_e8(mean, sd):
     if "E8_sim_noprox" not in mean.index:
         return
     cols = ("nexar_test_public:mAP", "nexar_test_private:mAP", "ccd_test_grouped:AP", "sim_test_t05:AP")
-    rows = []
-    for cfg, label in (("E1_sim", "CARLA only, all features"), ("E8_sim_noprox", "CARLA only, no proximity"),
-                       ("E2_real100", "Real 100\\,\\%, all features"), ("E8_real100_noprox", "Real 100\\,\\%, no proximity")):
+    rows = []                                                         # short labels: the table fits the column unscaled
+    for cfg, label in (("E1_sim", "CARLA only"), ("E8_sim_noprox", "\\quad no prox."),
+                       ("E2_real100", "Real 100\\,\\%"), ("E8_real100_noprox", "\\quad no prox.")):
         sim_trained = cfg in ("E1_sim", "E8_sim_noprox")              # CARLA test AP only for CARLA-trained models
         rows.append([label] + [pm(mean.loc[cfg, c], sd.loc[cfg, c]) if (sim_trained or not c.startswith("sim")) else "--"
                                for c in cols])
     rows.insert(2, "MID")
     write_table("e8", "E8: training without the proximity features (number of tracks; bottom edge, width, height, area and "
-                "area change of every track), mean $\\pm$ s.d.\\ over seeds.", "tab:e8",
-                ["Training", "Nexar pub.", "Nexar priv.", "CCD", "CARLA Town05"], rows, "lcccc", fit=True)
+                "area change of every track; the presence flags of the five track slots are kept, so up to five tracks "
+                "can still be counted), mean $\\pm$ s.d.\\ over seeds.", "tab:e8",
+                ["Training", "Nexar pub.", "Nexar priv.", "CCD", "Town05"], rows, "lcccc")
 
 
 def table_e7(mean, sd, st):
@@ -387,7 +407,7 @@ def ccd_types():
             m(base, sgn(r.delta))
             m(base + "Lo", sgn(r.CI95_low))
             m(base + "Hi", sgn(r.CI95_high))
-            m(base + "P", pmac(r.p_holm))
+            m(base + "P", pmac(r.p_holm, len(pr)))
         cells = []
         for fr in (10, 100):
             q = pr[pr.fraction == fr].set_index("quantity")
@@ -398,8 +418,9 @@ def ccd_types():
         if cells:
             note = ("Paired effect of adding CARLA (E3 $-$ E2; seed-averaged AUROC on the same bootstrap resamples; "
                     "Holm-adjusted): " + "; ".join(cells) + ".")
-    write_table("ccdtypes", "CCD grouped test by crash type: AUROC of crashes of the dashcam car (ego) and crashes between "
-                "other vehicles against the same normal clips (mean $\\pm$ s.d.; $\\Delta$ with 95\\,\\% bootstrap CI).",
+    write_table("ccdtypes", "CCD grouped test by crash type: AUROC of crashes involving the dashcam car (ego) and of crashes "
+                "not involving it (other-vehicle) against the same normal clips (mean $\\pm$ s.d.; $\\Delta$ with 95\\,\\% "
+                "bootstrap CI).",
                 "tab:ccdtypes", ["Training", "Ego crashes", "Other-vehicle", "$\\Delta$ [95\\,\\% CI]"], rows, "lccc", note, fit=True)
 
 
@@ -436,7 +457,8 @@ def cues():
             if v is not None and not pd.isna(v):
                 m("Rho" + CFG[cfg] + names[cue], sgn(v, 2))
         rows.append([label] + cells)
-    write_table("cues", "Proximity cues. Left: AUROC of each cue alone as a crash score on the CARLA, Nexar and CCD test sets "
+    write_table("cues", "Proximity cues (first three rows) and, for contrast, a motion cue kept in E8 (last row). Left: AUROC "
+                "of each cue alone as a crash score on the CARLA, Nexar and CCD test sets "
                 "($>0.5$: crashes show more of it; scored part of the clip as in the metrics, Nexar: last second). Right: "
                 "Spearman correlation of the cue with the seed-averaged score of CARLA-only and real-only (100\\,\\%) "
                 "training on CCD's normal clips.", "tab:cues",
@@ -496,7 +518,8 @@ def e6():
             if len(r):
                 m(CFG[cfg] + "Esix" + label.replace(" ", "").title().replace("light", "Light"), f2(r.video_AP.iloc[0]))
         rows.append([label] + cells)
-    write_table("e6", "E6: video-level AP on the Nexar public test set by condition (mean over seeds).", "tab:e6",
+    write_table("e6", "E6: AP on the Nexar public test set by condition, each video scored by its peak $\\hat p_i$ rather "
+                "than its last frame (mean over seeds).", "tab:e6",
                 ["Condition", "Videos", "CARLA only", "Real 100\\,\\%", "CARLA + real 100\\,\\%"], rows, "lcccc", fit=True)
 
 

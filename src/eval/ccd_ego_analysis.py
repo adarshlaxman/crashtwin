@@ -27,7 +27,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from e6_breakdown import video_scores  # noqa: E402
-from stats_tests import holm  # noqa: E402
+from stats_tests import comparison_rng, holm  # noqa: E402
 
 ROOT = Path(os.environ.get("CRASHTWIN_ROOT") or Path(__file__).resolve().parents[3])   # project folder (contains crashtwin/)
 EXP = ROOT / "outputs" / os.environ.get("CRASHTWIN_EXP", "experiments")
@@ -72,7 +72,7 @@ def weighted_auroc(P, N, wp, wn):
     return total / (len(P) * P.shape[1] * N.shape[1])
 
 
-def paired_tests(runs, rng):
+def paired_tests(runs):
     rows = []
     for f in (10, 25, 50, 100):
         a, b = f"E3_sim+real{f}", f"E2_real{f}"
@@ -80,6 +80,7 @@ def paired_tests(runs, rng):
             continue
         mats = {(cfg, kind): seed_matrix(runs[cfg], kind) for cfg in (a, b) for kind in ("ego", "nonego")}
         n_e, n_o, n_n = mats[a, "ego"][0].shape[1], mats[a, "nonego"][0].shape[1], mats[a, "ego"][1].shape[1]
+        rng = comparison_rng(a, b, "crash types")
         we, wo, wn = boot_counts(rng, n_e, B), boot_counts(rng, n_o, B), boot_counts(rng, n_n, B)
         ones = (np.ones((1, n_e)), np.ones((1, n_o)), np.ones((1, n_n)))
         stat = {}
@@ -108,9 +109,9 @@ def main():
         cfg = re.sub(r"_s\d+$", "", f.parent.name)
         z = np.load(f)
         runs.setdefault(cfg, []).append(video_scores(z["probs"], z["clip_id"], meta, "ccd"))
-    rng = np.random.default_rng(20261111)
     rows = []
     for cfg, frames in sorted(runs.items()):
+        rng = comparison_rng(cfg, "ego gap")
         per_seed = {"ego": [], "nonego": []}
         for df in frames:
             for kind in per_seed:
@@ -142,7 +143,7 @@ def main():
         md.append(f"| {r.config} | {r.seeds} | {r.AUROC_ego:.3f} ± {r.AUROC_ego_sd:.3f} | "
                   f"{r.AUROC_nonego:.3f} ± {r.AUROC_nonego_sd:.3f} | {r.delta_AUROC:+.3f} "
                   f"[{r.delta_CI95_low:+.3f}, {r.delta_CI95_high:+.3f}] |")
-    paired = paired_tests(runs, rng)
+    paired = paired_tests(runs)
     paired.to_csv(RES / "ccd_ego_paired.csv", index=False)
     md += ["", "Paired effect of adding CARLA (E3 − E2), seed-averaged AUROC, Holm over all rows:", "",
            "| Real data | quantity | Δ [95 % CI] | p (Holm) |", "|---|---|---|---|"]

@@ -1,15 +1,14 @@
 \section{Related Work}
 \textbf{Accident anticipation.} Chan et~al.~\cite{chan2016dsa} introduced dashcam accident anticipation
 with a dynamic-spatial-attention RNN and the DAD dataset. UString~\cite{bao2020ustring} added
-uncertainty-aware spatio-temporal relational learning, the Car Crash Dataset (CCD) and the AP/mTTA
+uncertainty-aware spatio-temporal relational learning, the Car Crash Dataset (CCD) and the AP
 protocol we use; DSTA~\cite{karim2022dsta} refined spatial-temporal attention. STAGNet and
 VAGNet~\cite{vipulananthan2025stagnet,vipulananthan2026vagnet} evaluate on DoTA and DADA-2000 with
 source-video-grouped folds and omit CCD because its crash and normal clips differ in quality.
 DoTA~\cite{yao2020dota} introduced the distinction between ego-involved accidents and those between other
 road users. The Nexar challenge~\cite{moura2025nexar} provides a fleet dataset with
 time-to-accident-stratified evaluation; BADAS~\cite{goldshmidt2025badas} scales real-only training on Nexar
-data and re-annotates public benchmarks for ego involvement. These works improve models or real data; we
-fix a deliberately simple model and vary the training data.
+data and re-annotates benchmarks for ego involvement. We instead fix a simple model and vary the training data.
 
 \textbf{Simulated and generated training data.} Kim et~al.~\cite{kim2019crash} (extended
 in~\cite{kim2021games}) generate crashes in a video game, refine the simulator-derived labels, which they
@@ -20,10 +19,10 @@ predictors have been tested on real video~\cite{malawade2021sg2vec,koran2026coll
 risk model has been transferred to real data~\cite{zhao2026nsfhrpt}, and CURVE~\cite{liang2026curve} adapts
 from CARLA to DoTA with a few per cent of real labels. Generated driving videos have augmented
 accident-anticipation training~\cite{guan2025world,guan2026unseen}. Simulated crash datasets include
-DeepAccident~\cite{wang2024deepaccident} (multi-view cameras, LiDAR and V2X), ACCIDENT~\cite{picek2026accident}
+DeepAccident~\cite{wang2024deepaccident} (multi-view cameras, LiDAR and V2X), \mbox{ACCIDENT}~\cite{picek2026accident}
 (CARLA crashes with collision logs, RGB and LiDAR, near-misses removed by hand) and a CARLA world-model
 benchmark keeping only runs ending in collision~\cite{chen2026physics}; Miao et~al.~\cite{miao2024dashcam}
-reconstruct dashcam crashes in simulation to stress-test automated vehicles. Unlike these generators,
+reconstruct dashcam crashes to stress-test automated vehicles. Unlike these generators,
 MetriCrash measures a three-way outcome for every run and keeps each under its measured label. Unlike the
 transfer studies, we fix the model and its inputs and compare simulator-only, real-only and combined
 training at matched real-data fractions on two real benchmarks.

@@ -1,0 +1,23 @@
+{
+  "name": "metricrash-deck",
+  "version": "1.1.0",
+  "private": true,
+  "description": "MetriCrash results deck, built from outputs/results_final2: python make_data.py, then node build_deck.js",
+  "main": "build_deck.js",
+  "scripts": {
+    "data": "python make_data.py",
+    "deck": "node build_deck.js",
+    "build": "python make_data.py && node build_deck.js"
+  },
+  "keywords": [],
+  "author": "Adarsh L",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "pptxgenjs": "^3.12.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-icons": "^5.4.0",
+    "sharp": "^0.33.5"
+  }
+}

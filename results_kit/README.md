@@ -1,18 +1,24 @@
-# Results kit (Git LFS)
+# Results kits (Git LFS)
 
-`crashtwin_results_20261030.zip` (318 MB) is everything computed on the lab PC up to 30 Oct 2026, except the
-raw CARLA clips and the datasets: feature caches, tracks, the 26 trained runs (checkpoints, predictions,
-metrics), results tables and figures, indexes, splits, logs, CARLA run metadata and the YOLO11s weights.
+**`metricrash_results_final2_20261111.zip` (246 MB) is the final kit**: everything needed to rebuild the MetriCrash
+paper, its statistics and the slide deck without retraining or regenerating. It holds `outputs/results_final2`,
+the 125 final runs of `outputs/experiments_final2` (metrics, configs and predictions; no checkpoints), the feature
+caches used by them, `outputs/index`, the split folders, the metadata of the four generator runs (no clips) and the
+Accid3nD traffic reference. Made by `scripts/make_results_kit.py`.
 
-Unzip it inside the project folder (the folder that contains `crashtwin/`):
+`crashtwin_results_20261030.zip` (318 MB) is the earlier 2-seed state of 30 Oct 2026 (superseded results, plus
+tracks, checkpoints and the YOLO11s weights). Unzip it first if you also need those, then the final kit.
+
+Unzip inside the project folder (the folder that contains `crashtwin/`):
 
 ```
-tar -xf crashtwin\results_kit\crashtwin_results_20261030.zip -C C:\CARLA_Project      # Windows
-unzip crashtwin/results_kit/crashtwin_results_20261030.zip -d ~/CARLA_Project          # Linux
+tar -xf crashtwin\results_kit\metricrash_results_final2_20261111.zip -C C:\CARLA_Project      # Windows
+unzip crashtwin/results_kit/metricrash_results_final2_20261111.zip -d ~/CARLA_Project          # Linux
 ```
 
-Then `pipeline.py status` shows 26/26 experiments and work continues from there.
-Git for Windows includes Git LFS; on Linux run `sudo apt install git-lfs && git lfs install` before cloning.
+Then rebuild the paper: `CRASHTWIN_RESULTS=results_final2 python crashtwin/paper/build_paper.py` and compile
+`crashtwin/paper/latex/main.tex` with Tectonic (see `CLAUDE.md`). Git for Windows includes Git LFS; on Linux run
+`sudo apt install git-lfs && git lfs install` before cloning.
 
-**Keep this repository private.** The kit contains features and predictions derived from the Nexar dataset
-(licence under supervisor review) and the AGPL-3.0 YOLO11s weights.
+**Keep this repository private.** Both kits contain features and predictions derived from the Nexar dataset
+(licence under supervisor review); the 30 Oct kit also holds the AGPL-3.0 YOLO11s weights.
