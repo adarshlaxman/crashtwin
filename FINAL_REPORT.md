@@ -720,7 +720,7 @@ Three independent multi-agent claim checks compared about 900 claims with the co
 **In git:** code, configs, docs, paper, slides, the results kit (LFS) and the 12 sample videos.
 
 **Not in git:**
-- the raw CARLA data (56 GB);
+- the raw CARLA data: these are in the release `data-v1` of the same private repo (37 tar files, 60.5 GB with checkpoints, tracks and logs; see `SETUP.md`);
 - the real datasets (CCD, Nexar, Accid3nD), which are licensed;
 - the YOLO weights outside the kit.
 
@@ -742,7 +742,7 @@ $env:CRASHTWIN_RESULTS="results_final2"; .venv\Scripts\python.exe crashtwin\pape
 tools\tectonic\tectonic.exe -X compile --keep-logs crashtwin\paper\latex\main.tex
 ```
 
-- **New machine:** clone the repo, unzip the results kit next to `crashtwin/`, then run `scripts/setup_env.ps1` (or `.sh`). Details are in `GPU_QUICKSTART.md`.
+- **New machine or laptop:** follow `SETUP.md`, which was tested on a fresh clone on 12 Nov. On a laptop, use `requirements-laptop.txt`; on a GPU PC, `scripts/setup_env.ps1` (or `.sh`). The CARLA data come back with `scripts/data_release.py download` and `extract`.
 - **Generating new data:** this needs CARLA 0.9.15 (`CARLA_ROOT`). Always use `--supervise`, and use `Town03`, not `Town03_Opt`.
 
 ---
@@ -769,7 +769,7 @@ The research work is **complete**; nothing is running. These steps remain for th
    - Every clause is met; the paper has a data statement; the licence file sits next to the kits.
    - Optional: supervisor confirmation, or the draft email to Nexar in that memo.
 3. **Choose the venue:** IEEE IV or ITSC (8 pages including references; the paper fits), or arXiv first.
-4. **Decide where the full 56 GB dataset lives:** an external drive (`scripts/transfer.py`), a private Hugging Face dataset, or paid Git LFS storage.
+4. **CARLA dataset: done (12 Nov).** All CARLA runs, checkpoints, tracks and logs (60.5 GB) were uploaded as the GitHub release `data-v1` of the private repo. Restore them with `scripts/data_release.py` (`SETUP.md`).
 5. **Security:** delete the exposed Hugging Face token "carla-pc"; log the GitHub account out of the shared PC (`git credential-manager github logout adarshlaxman`); fix the PC clock (1 hour behind).
 6. **Optional future science:** other-vehicle crash families; data-driven traffic agents; an end-to-end video model; testing near-miss positives as a cause.
 
@@ -1080,16 +1080,20 @@ No. Only `outputs/results_final2` is valid. Older folders are kept for the recor
 ### K. Repository, data and reproduction
 
 **Q67. What is in git, and what is not?**
-- **In git:** code, configs, docs, the paper, the slides, the results kit (Git LFS, 246 MB) and 12 sample videos (43 MB).
-- **Not in git:** the 56 GB of raw CARLA data and the licensed real datasets.
+- **In git:** code, configs, docs, the paper, the slides, the results kits (Git LFS) and 12 sample videos (43 MB).
+- **In the release `data-v1`** of the same private repo: all CARLA runs, with every clip and all sensors, plus the checkpoints of all final models, YOLO tracks and logs. That is 37 tar files, 60.5 GB.
+- **Not on GitHub:** the licensed real datasets (CCD, Nexar, Accid3nD). Download them from their sources.
 
-**Q68. Why not push the whole 56 GB dataset to GitHub?**
-- GitHub rejects files over 100 MB and recommends keeping repositories small.
-- Git LFS has a limited free quota, and the results kit already uses part of it.
-- Better places: an external drive (`scripts/transfer.py`), a private Hugging Face dataset, or paid LFS storage.
+**Q68. Why are the CARLA data in a release and not in git?**
+- Git rejects files over 100 MB, and the Git LFS free quota is small.
+- GitHub release files can be up to 2 GB each, with no total limit, and they do not use the LFS quota.
+- `scripts/data_release.py` packs the data into parts under 1.8 GB, uploads them, and later downloads, verifies (SHA-256) and unpacks them.
 
-**Q69. How do I rerun everything on a new machine?**
-Clone the repo, unzip the results kit next to `crashtwin/`, run the setup script, then `check_env.py` and `pipeline.py status`. See `GPU_QUICKSTART.md`. New CARLA data needs CARLA 0.9.15.
+**Q69. How do I set up on a new machine or a laptop?**
+Follow `SETUP.md`:
+- **Laptop** (no GPU, ~20 min): clone, unzip the results kit, install `requirements-laptop.txt`, run the tests and `build_paper.py`.
+- **GPU PC:** run `setup_env`.
+- **CARLA PC:** also install CARLA 0.9.15.
 
 **Q70. How do I rebuild the paper?**
 Set `CRASHTWIN_RESULTS=results_final2`, run `paper/build_paper.py`, then compile `paper/latex/main.tex` with Tectonic (section 20).

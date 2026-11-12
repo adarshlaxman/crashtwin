@@ -1,5 +1,8 @@
 # GPU quickstart: resume CrashTwin on the new machine
 
+> **12 Nov 2026: use [`SETUP.md`](SETUP.md) instead.** It covers laptops (no GPU), GPU PCs and CARLA PCs, and how to get the 60 GB of CARLA data back from the GitHub release `data-v1`. This file is kept as a detailed reference; its kit name and run counts are from 30 Oct.
+
+
 One `git clone` brings everything needed to continue: the code **and** the results kit
 (`results_kit/crashtwin_results_20261030.zip`, 318 MB, Git LFS). You combine the two in one project folder,
 check the GPU, and carry on exactly where the lab PC stopped (26 of 26 training runs finished).

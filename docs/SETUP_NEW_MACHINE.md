@@ -1,5 +1,8 @@
 # Moving CrashTwin to a new machine
 
+> **12 Nov 2026: use [`SETUP.md`](../SETUP.md) instead.** It covers laptops (no GPU), GPU PCs and CARLA PCs, and how to get the 60 GB of CARLA data back from the GitHub release `data-v1`. This file is kept as a detailed reference; its kit name and run counts are from 30 Oct.
+
+
 Status on 2026-10-30: everything that needed compute is finished on the lab PC (Windows 11, RTX 4500 Ada 24 GB).
 The new machine continues from exactly this state. Nothing is re-generated or re-trained unless you choose to.
 

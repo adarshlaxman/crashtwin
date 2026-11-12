@@ -12,7 +12,7 @@ dashcam video (CCD, Nexar) into the same 83 camera features (+8 sensor features 
 predicts crash probability per frame. Research questions: RQ1 sim-to-real (E1 CARLA only, E2 real only at
 10/25/50/100 %, E3 CARLA + real at the same fractions), RQ2 sensor fusion in CARLA (E4), RQ3 twin fidelity
 (E5, traffic kinematics vs the real Accid3nD highway data), RQ4 conditions (E6). Target: IEEE ITSC/IV
-workshop or arXiv paper (`paper/draft.md`).
+workshop or arXiv paper (`paper/latex/main.tex`, 8 pages; `paper/draft.md` is the old 30 Oct draft).
 
 ## 2. Rules from the user (always follow; ask when in doubt)
 **Files and data**
@@ -20,8 +20,11 @@ workshop or arXiv paper (`paper/draft.md`).
   logs, previous or failed/incomplete runs, results, and the user's other folders in the project
   (lessons, recordings, "mechblock", Blender/Unity files). Write new results to NEW versioned folders.
   No cleanup of failed runs. `build_cache.py` and `transfer.py` already refuse to overwrite: keep it so.
-- Never upload or publish data. The only exception the user approved: `results_kit/*.zip` in this
-  PRIVATE repo (Git LFS). Keep the repo private until publication. The Nexar licence review was done on 12 Nov (`docs/NEXAR_LICENCE_REVIEW.md`), and any shared kit must carry `results_kit/NEXAR_LICENSE.txt`.
+- Never upload or publish data. Exceptions the user approved, all in this PRIVATE repo:
+  - `results_kit/*.zip` (Git LFS);
+  - the 12 sample videos in `samples/` (12 Nov);
+  - the CARLA data release `data-v1` (12 Nov).
+  The real datasets (CCD, Nexar, Accid3nD) must never be uploaded. Keep the repo private until publication. The Nexar licence review was done on 12 Nov (`docs/NEXAR_LICENCE_REVIEW.md`), and any shared kit must carry `results_kit/NEXAR_LICENSE.txt`.
 - Storage: at most 46 GB of CARLA data per run (raised from 40 with approval on 11 Nov), and always keep
   >= 30 GB free on the project drive.
 
@@ -49,7 +52,14 @@ workshop or arXiv paper (`paper/draft.md`).
 - Work autonomously and resiliently: long jobs run detached and resumable (`pipeline.py launch`), so a
   lost connection never loses work. Still ask before destructive, outward-facing or budget decisions.
 
-## 3. Current state (11 Nov 2026 night, lab PC: Windows 11, RTX 4500 Ada 24 GB)
+## 3. Current state (12 Nov 2026: research COMPLETE; the lab PC with the RTX 4500 Ada GPU is no longer available)
+- **12 Nov 2026 hand-over:**
+  - The repo was found **public** and is now **private** again (no forks or stars; the history was scanned for secrets: none).
+  - **All CARLA data are in the GitHub release `data-v1`** of this repo: all runs, every clip with all sensors, the checkpoints of all 125 final models, YOLO tracks and logs. That is 37 tar files, 60.5 GB.
+    - `scripts/data_release.py status | download | extract` restores them. It never overwrites, and it checks the SHA-256 of every part against `manifest.json`.
+  - **Setup guide: `SETUP.md`**, tested on a fresh clone on 12 Nov. It covers a laptop without GPU (`requirements-laptop.txt`), a GPU PC (`setup_env`) and a CARLA PC.
+  - Not on GitHub: the licensed real datasets (download them from their sources, `SETUP.md` section D), CARLA itself, Tectonic.
+  - Work plan: the Kim et al. check and the Nexar licence review (D6) are DONE. Still open: choose the venue; the user deletes the HF token `carla-pc`.
 - **The project is called MetriCrash in the paper** ("CrashTwin" is used by Chen et al., arXiv:2606.28757);
   folder, repo and code keep the name `crashtwin`.
 - **Final results = `outputs/experiments_final2` + `outputs/results_final2`** (orchestrator
@@ -84,18 +94,19 @@ workshop or arXiv paper (`paper/draft.md`).
 - **Paper:** `paper/latex/main.tex` (IEEE), built by `paper/build_paper.py` (all numbers are macros generated
   from `results_final2`; never type numbers) + `paper/make_figures.py`, compiled with
   `tools\tectonic\tectonic.exe -X compile --keep-logs crashtwin\paper\latex\main.tex`.
-- **Not on this machine unless copied:** raw CARLA clips and datasets (see `GPU_QUICKSTART.md`).
+- **On a new machine:** the raw CARLA clips come from the release `data-v1` (`SETUP.md`); the real datasets come from their sources.
 
 ## 4. Start-of-session checklist (in this order)
 1. Know the layout: the **project folder** is the folder that contains `crashtwin/` (code). Next to it:
    `outputs/` (results, from `results_kit/`), `models/yolo/`, `.venv/`, and maybe `datasets/`.
    `CRASHTWIN_ROOT` overrides the project folder; `CARLA_ROOT` points to CARLA 0.9.15.
-2. If `outputs/` is missing: the results kit was not unzipped. Follow `GPU_QUICKSTART.md` step 2.
+2. If `outputs/` is missing: the results kit was not unzipped. Follow `SETUP.md` section A (steps 2–3).
 3. Run from the project folder (Linux: `.venv/bin/python`, `/`):
-   `.venv\Scripts\python.exe crashtwin\scripts\pipeline.py status` → expect `experiments: 26/26 finished`
-   (more if extra seeds ran). Also `git -C crashtwin status` and `git -C crashtwin log --oneline -5`.
-4. New machine or errors: `.venv\Scripts\python.exe crashtwin\scripts\check_env.py` (GPU must be OK).
-5. Read as needed: `outputs/results/RESULTS.md`, `paper/draft.md` §7, `docs/INCIDENTS.md`, `PLAN.md`.
+   `git -C crashtwin status` and `git -C crashtwin log --oneline -5`.
+   - On a laptop: run the unit tests and `build_paper.py` (`SETUP.md` A.5).
+   - On a GPU PC: also `pipeline.py status` and `final_run2.py status`.
+4. New machine or errors: follow `SETUP.md`. On a GPU PC, `check_env.py` must show CUDA; a laptop has no GPU, and that is fine.
+5. Read as needed: `FINAL_REPORT.md` (everything, with 78 Q&A), `outputs/results_final2/RESULTS.md`, `docs/INCIDENTS.md`, `docs/PRIOR_ART_KIM.md`, `docs/NEXAR_LICENCE_REVIEW.md`.
 6. Tell the user the state in a few lines, then continue with the next unfinished item of the work plan,
    or with what the user asks.
 

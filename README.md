@@ -6,6 +6,8 @@ benchmark (Chen et al., arXiv:2606.28757), so the paper uses **MetriCrash**. Fol
 `crashtwin`.
 Adarsh L · CAVE Labs, PES University.
 
+**Set up on a laptop or a GPU PC: [`SETUP.md`](SETUP.md)** (tested 12 Nov 2026). The CARLA data (60.5 GB) are in the release `data-v1` of this private repo.
+
 **Start here: [`FINAL_REPORT.md`](FINAL_REPORT.md).** It is the complete final report in one file: problem, architecture, generator and environment, labels, data, model, results, conclusions, fixes, limitations, how to reproduce, and 78 questions with answers.
 
 Design documents are in `docs/`. Start with `ARCHITECTURE.md`; the pilot results are in `docs/PILOT_REPORT.md`.
