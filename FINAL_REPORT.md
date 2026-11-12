@@ -688,7 +688,16 @@ Three independent multi-agent claim checks compared about 900 claims with the co
   - the reversed-cue diagnosis with the E8 test;
   - the CCD split audit (including the normal triples);
   - the re-simulation control for E7.
-- **Do not write "first" or "no prior work"** until Kim et al., MVA 2021 has been read (it is paywalled).
+- **Kim et al. check (12 Nov, details in `docs/PRIOR_ART_KIM.md`):** the AAAI 2019 paper was read in full; for MVA 2021 only the abstract was available (paywalled).
+  - **Prior:** game-only vs real-only training with the same classifier, on one small YouTube benchmark, with game-only winning. Also prior: detecting the collision to define a simulated accident.
+  - **Not in Kim et al.:**
+    - near-miss and verified-normal labels;
+    - combined training at matched fractions;
+    - two public benchmarks, seeds and paired tests;
+    - negative transfer and the reversed-cue analysis;
+    - the CCD audit, sensors, calibration and the re-simulation control.
+  - The paper's related-work text was made precise accordingly (still 8 pages).
+- **Do not write "first" or "no prior work"** until the MVA 2021 full text has been checked for combined game + real training.
 
 ---
 
@@ -755,8 +764,8 @@ tools\tectonic\tectonic.exe -X compile --keep-logs crashtwin\paper\latex\main.te
 
 The research work is **complete**; nothing is running. These steps remain for the author:
 
-1. **Read Kim et al., MVA 2021** before any novelty claim.
-2. **Review the Nexar licence** with the supervisor before publishing or sharing anything.
+1. **Kim et al.:** the AAAI 2019 paper has been read and compared (`docs/PRIOR_ART_KIM.md`). Still to do: download the MVA 2021 full text through the PES University library and check whether it trains on game + real data together.
+2. **Nexar licence:** the review is written (`docs/NEXAR_LICENCE_REVIEW.md`); on our reading every clause is met. Still to do: the supervisor answers its three questions and signs it off.
 3. **Choose the venue:** IEEE IV or ITSC (8 pages including references; the paper fits), or arXiv first.
 4. **Decide where the full 56 GB dataset lives:** an external drive (`scripts/transfer.py`), a private Hugging Face dataset, or paid Git LFS storage.
 5. **Security:** delete the exposed Hugging Face token "carla-pc"; log the GitHub account out of the shared PC (`git credential-manager github logout adarshlaxman`); fix the PC clock (1 hour behind).
@@ -905,7 +914,9 @@ It is a standard benchmark. We use a corrected, source-grouped split and paired 
 It gives real highway traffic (speed, gap, headway) for comparison with CARLA's traffic (E5) and for the traffic calibration. It has no usable crash events for a crash-level comparison.
 
 **Q35. Is real data in the repo?**
-No. The repo holds only derived features and results inside the private results kit. The Nexar licence is still under review, which is why the repo is private.
+No. The repo holds only derived features and results inside the private results kit.
+- The licence review (`docs/NEXAR_LICENCE_REVIEW.md`) finds our use compliant. It awaits the supervisor's sign-off.
+- If the repo or kit is ever shared, the Nexar licence notice must go with the Nexar-derived files, or those files must be left out.
 
 ### E. Features and model
 
@@ -1050,15 +1061,16 @@ No. Only `outputs/results_final2` is valid. Older folders are kept for the recor
 
 **Q64. Is this novel?**
 - The combination is new: measured three-way labels, a controlled matched-fraction three-arm study on two real benchmarks, the reversed-cue diagnosis with E8, the CCD audit and the re-simulation control.
-- Do not claim "first" until Kim et al., MVA 2021 has been read.
+- Kim et al. (AAAI 2019, read in full) already compared game-only with real-only training using the same classifier, so that part is prior.
+- Do not claim "first" until the MVA 2021 full text has been checked (`docs/PRIOR_ART_KIM.md`).
 
 **Q65. Where can it be published?**
 - IEEE IV or ITSC (8 pages including references; the paper fits), or arXiv first.
-- The Nexar licence must be reviewed with the supervisor before any submission.
+- The supervisor must sign off the Nexar licence review (`docs/NEXAR_LICENCE_REVIEW.md`) before any submission.
 
 **Q66. What must happen before submission?**
-1. Read Kim et al., MVA 2021.
-2. Complete the Nexar licence review.
+1. Check the MVA 2021 full text of Kim et al. for combined game + real training.
+2. Get the supervisor's sign-off on the Nexar licence review.
 3. Choose the venue and adapt the template.
 4. Do a final read of the paper.
 

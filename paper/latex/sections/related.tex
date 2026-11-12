@@ -12,7 +12,8 @@ data and re-annotates benchmarks for ego involvement. We instead fix a simple mo
 
 \textbf{Simulated and generated training data.} Kim et~al.~\cite{kim2019crash} (extended
 in~\cite{kim2021games}) generate crashes in a video game, refine the simulator-derived labels, which they
-call noisy, with predicted vehicle paths, and compare against training on real dashcam crashes. Schoonbeek
+call noisy, with predicted vehicle paths, and find game-only training beats real-only training of the same
+classifier. Schoonbeek
 et~al.~\cite{schoonbeek2022risk} train a collision-risk model on simulated video only, with vehicle-box and
 optical-flow inputs for their lower domain gap, and test on real incident videos. CARLA-trained collision
 predictors have been tested on real video~\cite{malawade2021sg2vec,koran2026collide}, a simulation-trained
@@ -24,8 +25,8 @@ DeepAccident~\cite{wang2024deepaccident} (multi-view cameras, LiDAR and V2X), \m
 benchmark keeping only runs ending in collision~\cite{chen2026physics}; Miao et~al.~\cite{miao2024dashcam}
 reconstruct dashcam crashes to stress-test automated vehicles. Unlike these generators,
 MetriCrash measures a three-way outcome for every run and keeps each under its measured label. Unlike the
-transfer studies, we fix the model and its inputs and compare simulator-only, real-only and combined
-training at matched real-data fractions on two real benchmarks.
+transfer studies, we compare simulator-only, real-only and combined training with one fixed model and input
+set at matched real-data fractions on two real benchmarks.
 
 \textbf{Calibrating simulated traffic.} Car-following models of traffic microsimulators are calibrated
 against real trajectories, for example SUMO against roadside radar~\cite{schrader2024sumo}. Hickert

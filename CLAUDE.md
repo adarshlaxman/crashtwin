@@ -104,14 +104,21 @@ workshop or arXiv paper (`paper/draft.md`).
    (all done 11 Nov 2026; see section 3).
 2. [ ] **Choose the venue** with the user (IEEE IV / ITSC: 8 pages incl. references; the paper fits) and adapt
    the template if needed; arXiv first is fine (private repo stays private).
-3. [ ] **Read Kim et al., MVA 2021** ("Predicting vehicle collisions using data collected from video games",
-   doi:10.1007/s00138-021-01217-2, paywalled) before claiming any novelty for the three-arm study; never write
-   "first" or "no prior work" until then (`memory/crashtwin-novelty.md` has the prior-art verdicts).
+3. [~] **Kim et al.**
+   - Done on 12 Nov:
+     - The AAAI 2019 "Crash to Not Crash" paper was read in full.
+     - The verdicts are in `docs/PRIOR_ART_KIM.md`. Game-only vs real-only training with the same classifier is prior work. Our combined arm, fractions, two benchmarks and statistics are not in it.
+     - `related.tex` was made precise.
+   - Still open: the MVA 2021 full text ("Predicting vehicle collisions using data collected from video games",
+     doi:10.1007/s00138-021-01217-2, paywalled).
+     - The user has to get it through the PES library. Then check whether it trains on game + real data together.
+     - Never write "first" or "no prior work" until then.
 4. [ ] Optional science: other-vehicle crash families in the generator (tests the crash-type finding);
    data-driven traffic agents instead of Traffic Manager parameters (E5/E7 limit).
-5. Waiting on the user (remind them, don't do it for them): Nexar licence review with the supervisor
-   (decision D6); delete the exposed Hugging Face token named `carla-pc`; log their GitHub account out of
-   shared PCs (`git credential-manager github logout adarshlaxman`); fix the PC clock (it is 1 h behind).
+5. Waiting on the user (remind them, don't do it for them):
+   - The supervisor's sign-off of `docs/NEXAR_LICENCE_REVIEW.md` (decision D6). Our reading is that every clause is met, and three questions are open.
+   - Delete the exposed Hugging Face token named `carla-pc`; log their GitHub account out of
+     shared PCs (`git credential-manager github logout adarshlaxman`); fix the PC clock (it is 1 h behind).
 
 ## 6. Commands (Windows; Linux: `.venv/bin/python`, `/`, `export VAR=...`)
 ```
