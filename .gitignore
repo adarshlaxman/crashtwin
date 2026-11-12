@@ -12,6 +12,8 @@ venv/
 
 # Data and results (never commit; licensed data must stay private)
 *.mp4
+# exception: 12 synthetic CARLA sample clips (user-approved, 12 Nov 2026)
+!samples/videos/*.mp4
 *.avi
 *.npz
 *.npy
