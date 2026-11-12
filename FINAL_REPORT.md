@@ -720,7 +720,7 @@ Three independent multi-agent claim checks compared about 900 claims with the co
 **In git:** code, configs, docs, paper, slides, the results kit (LFS) and the 12 sample videos.
 
 **Not in git:**
-- the raw CARLA data: these are in the release `data-v1` of the same private repo (37 tar files, 60.5 GB with checkpoints, tracks and logs; see `SETUP.md`);
+- the raw CARLA data: these are in the release `data-v1` of the same private repo (37 tar files, 60.6 GB with checkpoints, tracks and logs; uploaded and verified on 12 Nov; see `SETUP.md`);
 - the real datasets (CCD, Nexar, Accid3nD), which are licensed;
 - the YOLO weights outside the kit.
 

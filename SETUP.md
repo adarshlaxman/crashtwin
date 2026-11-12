@@ -13,7 +13,7 @@
 | Code, configs, docs, paper (LaTeX + PDF), slides, 12 sample videos | GitHub repo `adarshlaxman/crashtwin` (**private**) | ~60 MB |
 | Results kit: all final results, predictions, feature caches, indexes, splits | Same repo, Git LFS: `results_kit/metricrash_results_final2_20261111.zip` | 246 MB |
 | Older kit (30 Oct): YOLO tracks, YOLO weights, first checkpoints | Same repo, Git LFS: `results_kit/crashtwin_results_20261030.zip` | 318 MB |
-| **All CARLA data**: every run, every clip with all sensors (RGB, depth, LiDAR, radar, IMU/GNSS, ground truth), plus checkpoints of all 125 final models, tracks and logs | Same repo, **release `data-v1`** ("Releases" on the repo page), 37 `.tar` files | 60.5 GB |
+| **All CARLA data**: every run, every clip with all sensors (RGB, depth, LiDAR, radar, IMU/GNSS, ground truth), plus checkpoints of all 125 final models, tracks and logs | Same repo, **release `data-v1`** ("Releases" on the repo page), 37 `.tar` files, upload completed and verified on 12 Nov 2026 (list with checksums: `docs/data_release_manifest.json`) | 60.6 GB |
 | Real datasets: CCD, Nexar, Accid3nD | **Not on GitHub** (licences). Download from their sources (section D). | 88 GB |
 | CARLA 0.9.15 simulator | Download only if you will generate new clips (section C) | ~20 GB |
 
@@ -100,7 +100,7 @@ Then tell Claude: **"read CLAUDE.md and continue"**. `crashtwin/CLAUDE.md` holds
 
 ## Getting the CARLA data back (any machine, optional)
 
-The 60.5 GB of CARLA data are in the release `data-v1` as 37 tar files, each under 1.8 GB. A file `manifest.json` holds each file's SHA-256 checksum.
+The 60.6 GB of CARLA data (59,793 files) are in the release `data-v1` as 37 tar files, each under 1.8 GB. A file `manifest.json` holds each file's SHA-256 checksum.
 
 | Part names | Content | Size |
 |---|---|---|

@@ -55,7 +55,7 @@ workshop or arXiv paper (`paper/latex/main.tex`, 8 pages; `paper/draft.md` is th
 ## 3. Current state (12 Nov 2026: research COMPLETE; the lab PC with the RTX 4500 Ada GPU is no longer available)
 - **12 Nov 2026 hand-over:**
   - The repo was found **public** and is now **private** again (no forks or stars; the history was scanned for secrets: none).
-  - **All CARLA data are in the GitHub release `data-v1`** of this repo: all runs, every clip with all sensors, the checkpoints of all 125 final models, YOLO tracks and logs. That is 37 tar files, 60.5 GB.
+  - **All CARLA data are in the GitHub release `data-v1`** of this repo: all runs, every clip with all sensors, the checkpoints of all 125 final models, YOLO tracks and logs. That is 37 tar files, 60.6 GB (59,793 files). The upload completed on 12 Nov (12:31 PC clock) and every part was verified; the list with SHA-256 checksums is in `docs/data_release_manifest.json`.
     - `scripts/data_release.py status | download | extract` restores them. It never overwrites, and it checks the SHA-256 of every part against `manifest.json`.
   - **Setup guide: `SETUP.md`**, tested on a fresh clone on 12 Nov. It covers a laptop without GPU (`requirements-laptop.txt`), a GPU PC (`setup_env`) and a CARLA PC.
   - Not on GitHub: the licensed real datasets (download them from their sources, `SETUP.md` section D), CARLA itself, Tectonic.
