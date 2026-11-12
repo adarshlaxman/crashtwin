@@ -170,7 +170,7 @@ tools\tectonic\tectonic.exe -X compile --keep-logs crashtwin\paper\latex\main.te
 - The CARLA Python client can abort natively (0xC0000409): always generate with `--supervise`.
 - On Windows, training may exit with 0xC0000409 AFTER writing `metrics.json`: harmless.
 - The CARLA client can hang (no exit) while loading a town: a watchdog that stops the generator child when
-  run_log.jsonl is silent for 6 min lets `--supervise` resume (scratchpad gen_watchdog.py, 11 Nov).
+  run_log.jsonl is silent for 6 min lets `--supervise` resume (`scripts/tools/gen_watchdog.py`, used 11 Nov).
 - Regenerating slots for a paired experiment: use `--match-run <run> [--match-outcome normal]`, otherwise
   weather and density shift with the family list (the 11 Nov E7 confound).
 - `pipeline.py` uses the newest `outputs/sim_v2/full_*` folder; don't create a newer one by accident.
