@@ -724,7 +724,7 @@ Three independent multi-agent claim checks compared about 900 claims with the co
 - the real datasets (CCD, Nexar, Accid3nD), which are licensed;
 - the YOLO weights outside the kit.
 
-The repo stays **private**: the Nexar licence is still under review, and it contains Nexar-derived features and AGPL YOLO weights.
+The repo stays **private** until publication, because it contains Nexar-derived features and AGPL YOLO weights. The Nexar licence review is done (`docs/NEXAR_LICENCE_REVIEW.md`), and `results_kit/NEXAR_LICENSE.txt` keeps the required notice next to the kits.
 
 ---
 
@@ -765,7 +765,9 @@ tools\tectonic\tectonic.exe -X compile --keep-logs crashtwin\paper\latex\main.te
 The research work is **complete**; nothing is running. These steps remain for the author:
 
 1. **Kim et al.: done.** Both papers were read in full (`docs/PRIOR_ART_KIM.md`). Our main contributions are not in them, and the paper text was updated.
-2. **Nexar licence:** the review is written (`docs/NEXAR_LICENCE_REVIEW.md`); on our reading every clause is met. Still to do: the supervisor answers its three questions and signs it off.
+2. **Nexar licence: done** (12 Nov, `docs/NEXAR_LICENCE_REVIEW.md`).
+   - Every clause is met; the paper has a data statement; the licence file sits next to the kits.
+   - Optional: supervisor confirmation, or the draft email to Nexar in that memo.
 3. **Choose the venue:** IEEE IV or ITSC (8 pages including references; the paper fits), or arXiv first.
 4. **Decide where the full 56 GB dataset lives:** an external drive (`scripts/transfer.py`), a private Hugging Face dataset, or paid Git LFS storage.
 5. **Security:** delete the exposed Hugging Face token "carla-pc"; log the GitHub account out of the shared PC (`git credential-manager github logout adarshlaxman`); fix the PC clock (1 hour behind).
@@ -915,7 +917,7 @@ It gives real highway traffic (speed, gap, headway) for comparison with CARLA's 
 
 **Q35. Is real data in the repo?**
 No. The repo holds only derived features and results inside the private results kit.
-- The licence review (`docs/NEXAR_LICENCE_REVIEW.md`) finds our use compliant. It awaits the supervisor's sign-off.
+- The licence review (`docs/NEXAR_LICENCE_REVIEW.md`, decided 12 Nov) finds our use compliant.
 - If the repo or kit is ever shared, the Nexar licence notice must go with the Nexar-derived files, or those files must be left out.
 
 ### E. Features and model
@@ -1067,11 +1069,11 @@ No. Only `outputs/results_final2` is valid. Older folders are kept for the recor
 
 **Q65. Where can it be published?**
 - IEEE IV or ITSC (8 pages including references; the paper fits), or arXiv first.
-- The supervisor must sign off the Nexar licence review (`docs/NEXAR_LICENCE_REVIEW.md`) before any submission.
+- The Nexar licence review is done (`docs/NEXAR_LICENCE_REVIEW.md`). Supervisor confirmation is optional.
 
 **Q66. What must happen before submission?**
 1. ~~Check Kim et al. MVA 2021~~ (done 12 Nov).
-2. Get the supervisor's sign-off on the Nexar licence review.
+2. ~~Nexar licence review~~ (done 12 Nov).
 3. Choose the venue and adapt the template.
 4. Do a final read of the paper.
 

@@ -140,8 +140,9 @@ Keep `outputs/index/*.csv` from the results tier (they hold the grouped CCD spli
 - A full run stops itself at its 40 GB cap; that is intended (your storage budget).
 
 ## 6. Security and licences
-- Keep the GitHub repo **private** until the supervisor has reviewed the Nexar licence (decision D6)
-  and the paper is submitted.
+- Keep the GitHub repo **private** until the paper is published.
+  - The Nexar licence review (decision D6) was completed on 12 Nov 2026: `docs/NEXAR_LICENCE_REVIEW.md`.
+  - Any shared copy of the results kits must include `results_kit/NEXAR_LICENSE.txt`.
 - Never commit tokens. Delete the old `carla-pc` Hugging Face token (it appeared in a screenshot);
   create a new one on the new machine.
 - Nexar and Accid3nD data, and everything derived from them (tracks, caches, predictions), stay private

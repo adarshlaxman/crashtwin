@@ -103,6 +103,6 @@ Phase 2/3 code (`features/`, `models/`, `eval/`) comes after F, as described in 
 | D3 | `pip install pyarrow` (parquet); pytest optional | install pyarrow; skip pytest |
 | D4 | ResNet-18 appearance ablation (weights download) | optional, decide in Phase 3 |
 | D5 | CCD split: official if found, otherwise a grouped seeded split | approve the fallback |
-| D6 | Nexar licence "simulate unsafe behavior" clause: confirm with your supervisor that safety-oriented crash anticipation research is fine | ask your supervisor |
+| D6 | Nexar licence "simulate unsafe behavior" clause: confirm with your supervisor that safety-oriented crash anticipation research is fine | **decided 12 Nov 2026**: compliant (`docs/NEXAR_LICENCE_REVIEW.md`); supervisor confirmation optional |
 | D7 | Allow dropping a family (e.g. C5) if the pilot success rate < 50 % | approve |
 | D8 | Full-run time could be 28–55 h | accept, or plan to reduce counts after the pilot |

@@ -21,7 +21,7 @@ workshop or arXiv paper (`paper/draft.md`).
   (lessons, recordings, "mechblock", Blender/Unity files). Write new results to NEW versioned folders.
   No cleanup of failed runs. `build_cache.py` and `transfer.py` already refuse to overwrite: keep it so.
 - Never upload or publish data. The only exception the user approved: `results_kit/*.zip` in this
-  PRIVATE repo (Git LFS). Keep the repo private (Nexar licence still under supervisor review).
+  PRIVATE repo (Git LFS). Keep the repo private until publication. The Nexar licence review was done on 12 Nov (`docs/NEXAR_LICENCE_REVIEW.md`), and any shared kit must carry `results_kit/NEXAR_LICENSE.txt`.
 - Storage: at most 46 GB of CARLA data per run (raised from 40 with approval on 11 Nov), and always keep
   >= 30 GB free on the project drive.
 
@@ -113,7 +113,10 @@ workshop or arXiv paper (`paper/draft.md`).
 4. [ ] Optional science: other-vehicle crash families in the generator (tests the crash-type finding);
    data-driven traffic agents instead of Traffic Manager parameters (E5/E7 limit).
 5. Waiting on the user (remind them, don't do it for them):
-   - The supervisor's sign-off of `docs/NEXAR_LICENCE_REVIEW.md` (decision D6). Our reading is that every clause is met, and three questions are open.
+   - Nexar licence (decision D6): **decided on 12 Nov** on the user's instruction (`docs/NEXAR_LICENCE_REVIEW.md`).
+     - Every clause is met. The paper has a data statement, and `results_kit/NEXAR_LICENSE.txt` is in place.
+     - Optional: supervisor confirmation, and the draft email to Nexar in section 8.
+     - The repo stays private until publication.
    - Delete the exposed Hugging Face token named `carla-pc`; log their GitHub account out of
      shared PCs (`git credential-manager github logout adarshlaxman`); fix the PC clock (it is 1 h behind).
 

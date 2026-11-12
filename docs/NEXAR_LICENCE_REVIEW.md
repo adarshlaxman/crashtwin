@@ -1,6 +1,10 @@
 # Nexar dataset licence review (decision D6)
 
-Prepared 12 November 2026 for the supervisor's sign-off. This is a reading of the licence text against what the project actually did. It is **not legal advice**, and university rules may add requirements.
+Prepared 12 November 2026. This is a reading of the licence text against what the project actually did. It is **not legal advice**, and university rules may add requirements.
+
+**Status: completed on 12 Nov 2026, on the author's instruction.**
+- The recommended answers in section 5 were adopted, and the actions in section 7 were carried out.
+- The supervisor has not been asked. Their column in section 6 is left open for an optional confirmation.
 
 ## 1. Short answer
 
@@ -14,7 +18,7 @@ On our reading, **the MetriCrash use of the Nexar data meets every condition of 
 | Nexar frames | None shown anywhere |
 | Re-identification | No attempt |
 
-Three decisions are for the supervisor (section 5). The most important: if the repository or the results kit is ever shared, the Nexar licence notice must go with the Nexar-derived files.
+Three questions (section 5) were decided on 12 Nov 2026 (section 6), and the follow-up actions are done (section 7). The most important rule: if the repository or the results kit is ever shared, the Nexar licence notice must go with the Nexar-derived files.
 
 ## 2. The licence
 
@@ -76,12 +80,39 @@ Three decisions are for the supervisor (section 5). The most important: if the r
    - the CARLA-only data (the 12 sample videos and the generator are fine);
    - the results kit **without** the Nexar-derived files and YOLO weights, **or** with the Nexar `LICENSE` and attribution added.
 
-## 6. Sign-off
+## 6. Decision record
 
-| Decision | Supervisor's answer | Date |
+| Decision | Adopted on 12 Nov 2026 (author's instruction) | Supervisor confirmation (optional) |
 |---|---|---|
-| Q1 "simulate unsafe behavior" clause | | |
-| Q2 tracking and privacy | | |
-| Q3 public release of repo / kit | | |
+| Q1 "simulate unsafe behavior" clause | **Compliant.** Nexar data are used only for collision-warning models and never to build or train the simulator. Written confirmation from Nexar is optional (draft in section 8). | |
+| Q2 tracking and privacy | **Compliant.** Tracking is within a clip only, with no identification. A data statement was added to the paper. | |
+| Q3 public release of repo / kit | **Repo stays private until publication.** Any shared or public kit carries `NEXAR_LICENSE.txt` and the attribution, or leaves the Nexar-derived files out. The AGPL YOLO weights (30 Oct kit) are not released publicly. | |
 
-Once signed off, update decision D6 in `docs/IMPLEMENTATION_PLAN.md` and the status in `CLAUDE.md`.
+## 7. Actions taken (12 Nov 2026)
+
+1. **Paper:** added this data statement to the Nexar paragraph of `paper/latex/sections/setup.tex`: "Under its licence, Nexar video is used only for warning models and processed only to track road users within a clip, with no re-identification." The paper is still 8 pages, with no layout warnings.
+2. **Licence notice kept with the derived data:** `results_kit/NEXAR_LICENSE.txt` is a verbatim copy of the licence.
+3. **Kit README:** `results_kit/README.md` now has a third-party data notice. It names the Nexar-derived files and requires the licence and attribution to travel with any copy.
+4. **Future kits:** `scripts/make_results_kit.py` puts `NEXAR_LICENSE.txt` inside every new kit.
+5. **Attribution:** already met. The paper cites both the licence's required entry and the dataset paper.
+6. **Status:** decision D6 is updated in `docs/IMPLEMENTATION_PLAN.md`, `CLAUDE.md` and `docs/SETUP_NEW_MACHINE.md`.
+
+## 8. Optional: request written confirmation from Nexar
+
+This is only needed for extra certainty before publication. Send it from your university email to the dataset contact given in the Nexar dataset paper (arXiv:2503.03848) or on the Hugging Face dataset page.
+
+> **Subject:** Use of the Nexar Collision Dataset in academic crash-anticipation research
+>
+> Dear Nexar team,
+>
+> I am a researcher at PES University. I use the Nexar Collision Dataset (under the Nexar Open Data License) in a research paper on dashcam collision anticipation. I would like to confirm that our use fits the licence's ethical-use terms:
+>
+> - The Nexar videos are used only to train and evaluate collision-**warning** models, with your official public/private test partitions and mAP metric.
+> - Separately, we generate simulated crashes in the CARLA simulator for training. No Nexar data are used to build, tune or train the simulator.
+> - Videos are processed only by an object detector and tracker within each clip; no attempt is made to identify people or vehicles.
+> - The paper cites the dataset exactly as the licence requires, and no Nexar video or frames are redistributed.
+>
+> Could you confirm that this use is consistent with the clause on systems that "simulate unsafe behavior"?
+>
+> Thank you,
+> Adarsh L, CAVE Labs, PES University

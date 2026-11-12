@@ -33,6 +33,7 @@ def files():
     for r in RUNS:
         yield from (OUT / "sim_v2" / r / n for n in ("index.csv", "run_config.json", "run_log.jsonl"))
     yield OUT / "results" / "e5_accid3nd_traffic.csv"
+    yield ROOT / "crashtwin" / "results_kit" / "NEXAR_LICENSE.txt"   # Nexar licence: redistributions keep the notice
 
 
 def main():
