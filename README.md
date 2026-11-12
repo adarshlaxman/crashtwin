@@ -6,6 +6,8 @@ benchmark (Chen et al., arXiv:2606.28757), so the paper uses **MetriCrash**. Fol
 `crashtwin`.
 Adarsh L · CAVE Labs, PES University.
 
+**Start here: [`FINAL_REPORT.md`](FINAL_REPORT.md).** It is the complete final report in one file: problem, architecture, generator and environment, labels, data, model, results, conclusions, fixes, limitations, how to reproduce, and 78 questions with answers.
+
 Design documents are in `docs/`. Start with `ARCHITECTURE.md`; the pilot results are in `docs/PILOT_REPORT.md`.
 
 **Status (2026-11-11):** final run with the complete dataset (3,300 slots, 2,001 usable clips), five seeds for
