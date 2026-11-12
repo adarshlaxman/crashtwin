@@ -63,3 +63,6 @@ paper/latex/*.synctex.gz
 
 # Node packages of the deck builder (docs/deck_src: npm install)
 node_modules/
+
+# Third-party papers downloaded for reading (publisher copyright): keep local, never commit
+docs/paper*.pdf

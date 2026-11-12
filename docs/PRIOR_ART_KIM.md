@@ -1,55 +1,66 @@
 # Prior-art check: Kim et al. (AAAI 2019, MVA 2021) vs MetriCrash
 
-12 November 2026. This answers the open item "read Kim et al., MVA 2021 before claiming anything is new".
+12 November 2026. This closes the open item "read Kim et al., MVA 2021 before claiming anything is new".
 
-## What was read
+## What was read (both in full)
 
-| Paper | What was read |
+| Paper | Source |
 |---|---|
-| H. Kim, K. Lee, G. Hwang, C. Suh, "Crash to Not Crash: Learn to Identify Dangerous Vehicles Using a Simulator", AAAI 2019 | **The full text** (all 8 pages), from the authors' own PDF linked on their project page (sites.google.com/view/crash-to-not-crash) |
-| Same authors, "Predicting vehicle collisions using data collected from video games", *Machine Vision and Applications* 32(4), 2021, doi:10.1007/s00138-021-01217-2 | **Only the abstract and metadata.** The full text is behind Springer's login. Semantic Scholar lists no open copy, the KAIST repository page did not load, and CORE refused access. |
+| H. Kim, K. Lee, G. Hwang, C. Suh, "Crash to Not Crash: Learn to Identify Dangerous Vehicles Using a Simulator", AAAI 2019 (8 pages) | The authors' own PDF, linked from their project page |
+| Same authors, "Predicting vehicle collisions using data collected from video games", *Machine Vision and Applications* 32(4), article 93, 2021, doi:10.1007/s00138-021-01217-2 (15 pages) | Springer PDF via PES University access (`docs/paper3.pdf`, kept local only; see the end of this file) |
 
-The MVA 2021 paper is the journal extension of the AAAI 2019 paper: same authors, same GTA V generator and the same kind of domain adaptation. Its abstract reports at least **23.2 %** fewer missed detections than classifiers trained only on scarce real data, at a time to collision of 1.6–1.8 s. The AAAI version reports 18.5 % for the same window.
+The MVA paper is the journal extension of the AAAI paper: same GTA V generator, same real data, plus more experiments.
 
-## What Kim et al. did (from the AAAI 2019 full text)
+## What Kim et al. did
 
-| Aspect | Kim et al. |
-|---|---|
-| Simulator | GTA V, controlled through Script Hook V; data were collected for 72 hours on one computer |
-| How crashes are made | At random times, half the runs switch to an "insane driving mode": a random nearby car is set "out of control" while the ego car cruises at constant speed without evading. A crash is detected with the game function `Is_My_Car_Colliding()`, and the 20 frames before it form an accident scene. The other half of the runs is normal game traffic. |
-| Labels | Per vehicle: the car that hits the ego is positive, all other cars negative. Every vehicle in a normal-mode scene is labelled negative without any outcome check. There is **no near-miss class**. Labels are then refined with a constant-turn-rate-and-acceleration (CTRA) path prediction: a vehicle is positive only if its predicted path meets the ego's path. The authors call the raw simulator labels "very noisy", because GTA's rule-based drivers do not behave like human drivers. |
-| Task and model | Classify whether each vehicle is dangerous, from 3 frames (0.1 s apart) plus a box mask, up to 1.8 s ahead. Model: a modified VGG16 (also ResNet50). Metrics: AUC, and missed-detection rate at a false-alarm rate of 0.15. |
-| Real data | **YouTubeCrash**: 122 YouTube dashcam videos giving 122 accident and 100 non-accident 2-second scenes. The training set is 61 accident and 50 non-accident scenes; the rest is the test set. Boxes were drawn by hand. CCD, DAD and Nexar are not used. |
-| Experimental arms | **Two arms with the same classifier:** trained on YouTubeCrash only, or on GTACrash only, both tested on the YouTubeCrash test set. There is **no combined (game + real) training and no varying amount of real data.** |
-| Results (AUC, real-trained vs game-trained) | Box size only: 0.8766 vs 0.8812. CNN on boxes: 0.8708 vs 0.8992. CNN on RGB + boxes: 0.8730 vs 0.9086, rising to 0.9164 with feature and label adaptation. With ResNet50: game-trained 0.9097 (0.9241 with adaptation) vs best real-trained 0.8776. Missed detections drop by 18.5 % at time to collision 1.6–1.8 s. |
-| Statistics | Single numbers. No seeds, confidence intervals or significance tests are reported. |
-| Analysis | No case where game data hurts is reported, and only one real benchmark is used. They identify the "key visual factors" the game-trained model uses (wheel angle, orientation, velocity). They note that **box size alone is the best predictor when the collision is less than 0.8 s away**. |
-| Other | Camera only. No traffic calibration, no held-out maps, no re-simulation control. Feature adaptation maps real images to the game domain at test time with a CycleGAN. Stated limit: GTACrash misses some real accident types (for example sudden stops). |
+| Aspect | AAAI 2019 | Added in MVA 2021 |
+|---|---|---|
+| Simulator | GTA V via Script Hook V; data collected for 72 hours on one computer | – |
+| How crashes are made | A random nearby car is set "out of control" while the ego car cruises without evading. `Is_My_Car_Colliding()` detects the crash, and the 20 frames before it form an accident scene. | Details: a car within 100 m is set out of control every 5 s; scenes closer than 20 s apart are thinned out |
+| Normal scenes | Normal game traffic, all labelled negative, with no outcome check | Collected when a normal car comes within **30 m** (the average distance of crashing cars), **so that "distance information" alone cannot separate the classes**. They show that safe and dangerous vehicles have similar position distributions. |
+| Labels | Per vehicle: the colliding car is positive, all others negative. No near-miss class. Relabelled by constant-turn-rate-and-acceleration (CTRA) path prediction. | Also a constant-curvature model (CCA), and **probabilistic labels** (100 Monte Carlo paths with process noise). The noise variances were "determined such that the performance in the real world is maximized". |
+| Task, model | Per-vehicle "dangerous" classifier from 3 frames + a box mask, up to 1.8 s ahead; modified VGG16 | Class-weighted loss; ResNet50 check; 1–6 input frames; forward vs backward image translation |
+| Real data | YouTubeCrash: 122 YouTube dashcam videos, giving 122 accident and 100 non-accident 2-second scenes. Training set 61 + 50 scenes, the rest is the test set. Boxes drawn by hand. | Same |
+| **Experimental arms** | The same classifier trained **only on YouTubeCrash** or **only on GTACrash**, tested on the YouTubeCrash test set | Same two arms. They vary the amount of **game** data (¼ vs all of GTACrash, Table 4), **never the amount of real data**, and **never train on game + real data together**. Combined training is only mentioned in their related work. Unlabelled YouTube videos are used only to fit the CycleGAN image mapping. |
+| Main results (AUC on YouTubeCrash) | Real-trained 0.8730 vs game-trained 0.9086 (RGB + boxes); 0.9164 with adaptation; missed detections −18.5 % at TTC 1.6–1.8 s | Best 0.9196 (feature + CTRA label adaptation with noise); missed detections **−23.2 %** at TTC 1.6–1.8 s; ¼ of GTACrash still beats real-only |
+| Statistics | Single numbers; no seeds, confidence intervals or tests | Same |
+| Box-size finding | The box-size-only classifier is best when the collision is less than 0.8 s away | Same |
+| Negative transfer, second benchmark, sensors, calibration, re-simulation | None | None. Their own novelty claim is different from ours: "the first vision-based CPS" that also identifies **which vehicle** is dangerous. |
 
 ## Verdict for each MetriCrash contribution
 
-| MetriCrash contribution | Overlap with Kim et al. | Verdict |
-|---|---|---|
-| Generator with **measured** labels | Kim et al. also detect the collision to define an accident scene, so measuring "a crash happened" is **prior**. They do not measure near-misses, do not check that normal scenes are safe, and relabel by path prediction. | **Partly prior.** Claim a measured **three-way** outcome (crash / near-miss / normal, plus an invalid band) for every run, kept under its measured label. Do not claim "first generator with measured labels". |
-| Simulator-only vs real-only with one fixed model | Done by Kim et al. (AAAI Table 2), on one small benchmark. | **Prior.** Our additions are the **combined** arm, nested matched real-data fractions, two public benchmarks (Nexar, CCD), 5 seeds and paired tests. The AAAI version has none of these; whether MVA 2021 added combined training or real-data amounts is **unknown** until its full text is read. |
-| Benchmark-dependent transfer, reversed proximity cue, E8 | Kim et al. report only positive transfer on one benchmark. | **Not covered by Kim et al.** Their finding that box size alone predicts imminent collisions on real dashcam crashes **supports** our view: proximity is a sensible danger cue in real driving and on Nexar, and CCD is the outlier. |
-| CCD split audit (leaked sources, normal triples, recording bias) | Not covered. | Not covered by Kim et al. |
-| Sensor upper bound, traffic calibration, re-simulation control | Not covered: camera only, no calibration. Their remark that the game's rule-based drivers make labels unrealistic relates to our finding that CARLA's Traffic Manager driving model limits traffic realism. | Not covered by Kim et al. |
+| MetriCrash contribution | Verdict after reading both papers |
+|---|---|
+| Measured three-way outcome (crash / near-miss / normal + invalid band) for every run | **Partly prior.** Detecting the collision to define a simulated accident is prior. Measured near-misses, verified normal clips and the invalid band are ours. |
+| Simulator-only vs real-only with one fixed model | **Prior** (Kim et al., one small benchmark) |
+| **Combined** simulator + real training at **nested matched real-data fractions** on **two public benchmarks**, 5 seeds, paired tests | **Not in Kim et al.** (confirmed in the MVA full text) |
+| Benchmark-dependent transfer: CARLA helps on Nexar, hurts on CCD | **Not in Kim et al.** (they report only gains, on one benchmark) |
+| Reversed proximity cue and E8 | **Not in Kim et al.** Closely related idea, now cited: Kim et al. **designed their game negatives against a distance shortcut**. We show such proximity cues reverse between real benchmarks, and test it by removing them. |
+| CCD split audit, sensor upper bound, traffic calibration, re-simulation control | **Not in Kim et al.** |
 
-## What was changed in the paper
+**Conclusion:** the paper's contrast sentence stands as written: "Unlike the transfer studies, we compare simulator-only, real-only and combined training with one fixed model and input set at matched real-data fractions on two real benchmarks." No reviewer can point to Kim et al. for combined training or real-data fractions.
 
-`paper/latex/sections/related.tex` (still 8 pages, no layout warnings):
+## Changes made to the paper (still 8 pages, no layout warnings)
 
-1. Kim et al. are now described precisely: "...refine the simulator-derived labels, which they call noisy, with predicted vehicle paths, and find game-only training beats real-only training of the same classifier."
-2. The contrast sentence no longer suggests that only we fixed the model: "Unlike the transfer studies, we compare simulator-only, real-only and combined training with one fixed model and input set at matched real-data fractions on two real benchmarks."
+1. `related.tex`, the Kim et al. sentence:
+   - Before: "...and compare against training on real dashcam crashes."
+   - Now: "...and find game-only training beats real-only training of the same classifier; they sample game negatives near the ego car so distance alone cannot separate the classes [kim2021games]."
+2. `related.tex`, the contrast sentence no longer suggests that only we fixed the model (see above).
+3. `refs.bib`, `kim2021games`: volume 32, number 4, article 93 added.
 
-The paper contains no "first", "novel" or "no prior work" claims (checked by search).
+**Wording rule from now on:**
+- "First" and "no prior work" are still best avoided; reviewers dislike them, and the paper does not need them.
+- If a novelty sentence is wanted, this one is accurate: "To our knowledge, no prior study compares simulator-only, real-only and combined training at matched real-data fractions on two real accident-anticipation benchmarks."
 
-## What is still open
+## The downloaded PDFs
 
-**Read the MVA 2021 full text.** Download it through the PES University library: Springer, doi 10.1007/s00138-021-01217-2. Then check one question only: **does it train on game + real data together, or vary the amount of real data?**
+`docs/paper1.pdf` to `docs/paper4.pdf` are all this same MVA 2021 paper:
 
-- **If no:** the paper's contrast sentence stands as written.
-- **If yes:** change it to "Extending Kim et al. [kim2021games], ..." and say what we add: nested matched fractions, two public benchmarks, seeds and paired tests, and the negative-transfer analysis.
+| File | Content |
+|---|---|
+| `paper1.pdf` | The Springer PDF without a text layer |
+| `paper2.pdf` | A browser print of the Springer article page |
+| `paper3.pdf` | The Springer PDF with text |
+| `paper4.pdf` | A browser print of the ResearchGate page |
 
-Until then, keep the rule: no "first" or "no prior work" wording.
+They are copyrighted by Springer, so `.gitignore` now keeps `docs/paper*.pdf` out of git. They stay on this PC only.

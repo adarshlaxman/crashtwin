@@ -688,16 +688,16 @@ Three independent multi-agent claim checks compared about 900 claims with the co
   - the reversed-cue diagnosis with the E8 test;
   - the CCD split audit (including the normal triples);
   - the re-simulation control for E7.
-- **Kim et al. check (12 Nov, details in `docs/PRIOR_ART_KIM.md`):** the AAAI 2019 paper was read in full; for MVA 2021 only the abstract was available (paywalled).
+- **Kim et al. check (12 Nov, details in `docs/PRIOR_ART_KIM.md`):** AAAI 2019 and MVA 2021 were both read in full.
   - **Prior:** game-only vs real-only training with the same classifier, on one small YouTube benchmark, with game-only winning. Also prior: detecting the collision to define a simulated accident.
-  - **Not in Kim et al.:**
+  - **Not in Kim et al.** (confirmed in the MVA full text; MVA varies only the amount of *game* data and never trains on game + real together):
     - near-miss and verified-normal labels;
     - combined training at matched fractions;
     - two public benchmarks, seeds and paired tests;
     - negative transfer and the reversed-cue analysis;
     - the CCD audit, sensors, calibration and the re-simulation control.
-  - The paper's related-work text was made precise accordingly (still 8 pages).
-- **Do not write "first" or "no prior work"** until the MVA 2021 full text has been checked for combined game + real training.
+  - **Related:** MVA 2021 samples game negatives near the ego car so that distance alone cannot separate the classes. They guard against the same proximity shortcut that our E8 tests. The paper now cites this (still 8 pages).
+- Avoid "first" or "no prior work". If a novelty sentence is wanted: "To our knowledge, no prior study compares simulator-only, real-only and combined training at matched real-data fractions on two real accident-anticipation benchmarks."
 
 ---
 
@@ -764,7 +764,7 @@ tools\tectonic\tectonic.exe -X compile --keep-logs crashtwin\paper\latex\main.te
 
 The research work is **complete**; nothing is running. These steps remain for the author:
 
-1. **Kim et al.:** the AAAI 2019 paper has been read and compared (`docs/PRIOR_ART_KIM.md`). Still to do: download the MVA 2021 full text through the PES University library and check whether it trains on game + real data together.
+1. **Kim et al.: done.** Both papers were read in full (`docs/PRIOR_ART_KIM.md`). Our main contributions are not in them, and the paper text was updated.
 2. **Nexar licence:** the review is written (`docs/NEXAR_LICENCE_REVIEW.md`); on our reading every clause is met. Still to do: the supervisor answers its three questions and signs it off.
 3. **Choose the venue:** IEEE IV or ITSC (8 pages including references; the paper fits), or arXiv first.
 4. **Decide where the full 56 GB dataset lives:** an external drive (`scripts/transfer.py`), a private Hugging Face dataset, or paid Git LFS storage.
@@ -1061,15 +1061,16 @@ No. Only `outputs/results_final2` is valid. Older folders are kept for the recor
 
 **Q64. Is this novel?**
 - The combination is new: measured three-way labels, a controlled matched-fraction three-arm study on two real benchmarks, the reversed-cue diagnosis with E8, the CCD audit and the re-simulation control.
-- Kim et al. (AAAI 2019, read in full) already compared game-only with real-only training using the same classifier, so that part is prior.
-- Do not claim "first" until the MVA 2021 full text has been checked (`docs/PRIOR_ART_KIM.md`).
+- Kim et al. (AAAI 2019 and MVA 2021, both read in full) already compared game-only with real-only training using the same classifier, so that part is prior.
+- They never combine game and real data, and never vary the amount of real data (`docs/PRIOR_ART_KIM.md`).
+- Still avoid the word "first".
 
 **Q65. Where can it be published?**
 - IEEE IV or ITSC (8 pages including references; the paper fits), or arXiv first.
 - The supervisor must sign off the Nexar licence review (`docs/NEXAR_LICENCE_REVIEW.md`) before any submission.
 
 **Q66. What must happen before submission?**
-1. Check the MVA 2021 full text of Kim et al. for combined game + real training.
+1. ~~Check Kim et al. MVA 2021~~ (done 12 Nov).
 2. Get the supervisor's sign-off on the Nexar licence review.
 3. Choose the venue and adapt the template.
 4. Do a final read of the paper.

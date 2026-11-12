@@ -104,15 +104,12 @@ workshop or arXiv paper (`paper/draft.md`).
    (all done 11 Nov 2026; see section 3).
 2. [ ] **Choose the venue** with the user (IEEE IV / ITSC: 8 pages incl. references; the paper fits) and adapt
    the template if needed; arXiv first is fine (private repo stays private).
-3. [~] **Kim et al.**
-   - Done on 12 Nov:
-     - The AAAI 2019 "Crash to Not Crash" paper was read in full.
-     - The verdicts are in `docs/PRIOR_ART_KIM.md`. Game-only vs real-only training with the same classifier is prior work. Our combined arm, fractions, two benchmarks and statistics are not in it.
-     - `related.tex` was made precise.
-   - Still open: the MVA 2021 full text ("Predicting vehicle collisions using data collected from video games",
-     doi:10.1007/s00138-021-01217-2, paywalled).
-     - The user has to get it through the PES library. Then check whether it trains on game + real data together.
-     - Never write "first" or "no prior work" until then.
+3. [x] **Kim et al.**, AAAI 2019 and MVA 2021, both read in full on 12 Nov. Verdicts are in `docs/PRIOR_ART_KIM.md`.
+   - Prior work: game-only vs real-only training with one classifier on one small benchmark.
+   - Not in either paper: combined training, real-data fractions, a second benchmark, statistics, negative transfer.
+   - `related.tex` now cites their distance-matched negatives; `refs.bib` was completed.
+   - Still avoid "first". The safe novelty sentence is in that doc.
+   - `docs/paper*.pdf` are the downloaded Springer copies: gitignored, never commit them.
 4. [ ] Optional science: other-vehicle crash families in the generator (tests the crash-type finding);
    data-driven traffic agents instead of Traffic Manager parameters (E5/E7 limit).
 5. Waiting on the user (remind them, don't do it for them):
